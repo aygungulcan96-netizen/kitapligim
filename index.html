@@ -184,16 +184,37 @@ a{color:var(--wine)}
 .shrow{display:flex;gap:8px;margin-top:8px}.shrow input{flex:1}
 .locbtn{display:flex;align-items:center;justify-content:space-between;gap:10px;width:100%;min-height:56px;padding:0 16px;border-radius:16px;border:1.5px solid var(--line);background:#fff;font-size:16px;text-align:left;margin-top:14px}
 .locbtn b{font-weight:700}.locbtn small{display:block;font-size:13px;color:var(--mute)}
+/* tarama süreci */
+.job{display:flex;gap:14px;margin-top:14px;padding:12px;border:1px solid var(--line);border-radius:18px;background:#fff;text-align:left}
+.jthumb{position:relative;width:86px;height:116px;flex:none;border-radius:10px;overflow:hidden;background:var(--soft)}
+.jthumb img{width:100%;height:100%;object-fit:cover;display:block}
+.scanline{position:absolute;left:0;right:0;height:34%;background:linear-gradient(180deg,transparent,rgba(240,199,106,.65) 50%,transparent);animation:scan 1.5s ease-in-out infinite alternate}
+@keyframes scan{from{top:-34%}to{top:100%}}
+.job.done .scanline,.job.fail .scanline{display:none}
+.jbody{flex:1;display:flex;flex-direction:column}
+.steps{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:7px;font-size:15px;color:var(--mute)}
+.steps li{display:flex;align-items:center;gap:9px}
+.steps li::before{content:"";flex:none;width:16px;height:16px;border-radius:8px;border:2px solid var(--line);box-sizing:border-box}
+.steps li.on{color:var(--ink);font-weight:700}.steps li.on::before{border-color:var(--wine);border-top-color:transparent;animation:spin .8s linear infinite}
+.steps li.ok{color:var(--ink2)}.steps li.ok::before{border-color:var(--teal);background:var(--teal) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M4 8.5l2.5 2.5L12 5.5' fill='none' stroke='white' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center/12px no-repeat}
+.steps li.bad{color:var(--red)}.steps li.bad::before{border-color:var(--red);background:var(--red)}
+.steps b{white-space:nowrap;font-weight:600;color:var(--mute);margin-left:auto;font-variant-numeric:tabular-nums}
+@keyframes spin{to{transform:rotate(360deg)}}
+.live{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+.live span{font-size:13px;font-weight:600;padding:3px 9px;border-radius:12px;background:var(--note);border:1px solid var(--noteline);animation:pop .35s ease-out}
+@keyframes pop{from{opacity:0;transform:translateY(4px) scale(.9)}}
+#bgProg{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(92px + var(--safe-b));z-index:30;width:min(360px,calc(100vw - 32px));background:#fff;border:1px solid var(--line);border-radius:16px;padding:10px 14px;box-shadow:0 10px 28px -10px rgba(80,40,30,.35);font-size:14px;font-weight:600}
+#bgProg .prog{margin-top:8px}
 /* diyalog + toast */
 .sheet{position:fixed;inset:0;background:rgba(34,26,24,.4);z-index:40;display:flex;align-items:flex-end;justify-content:center}
 .sheet>div{background:var(--bg);width:100%;max-width:560px;border-radius:26px 26px 0 0;padding:12px 18px calc(22px + var(--safe-b));max-height:92vh;overflow:auto}
 .grab{width:40px;height:4px;border-radius:2px;background:var(--line);margin:0 auto 12px}
-.toast{position:fixed;left:50%;bottom:calc(96px + var(--safe-b));transform:translateX(-50%);background:var(--ink);color:#fff;padding:10px 12px 10px 18px;border-radius:14px;display:flex;gap:12px;align-items:center;z-index:50;max-width:calc(100vw - 24px);box-shadow:0 10px 30px rgba(0,0,0,.25)}
+.toast{position:fixed;left:50%;top:calc(14px + var(--safe-t));transform:translateX(-50%);background:var(--ink);color:#fff;padding:10px 12px 10px 18px;border-radius:14px;display:flex;gap:12px;align-items:center;z-index:50;max-width:calc(100vw - 24px);box-shadow:0 10px 30px rgba(0,0,0,.25)}
 .toast button{min-height:38px;border-radius:10px;border:1px solid #D9AB4C;background:transparent;color:#F0C76A;font-weight:700;padding:0 12px}
 @media(min-width:700px){.view{padding-left:24px;padding-right:24px}.hero{margin:-16px -24px 0}}
 </style>
 
-<div id="sheetBox"></div><div id="toastBox"></div>
+<div id="sheetBox"></div><div id="toastBox"></div><div id="bgProg" hidden><span id="bgTxt"></span><div class="prog"><i id="bgBar"></i></div></div>
 <input type="file" id="fileShelf" accept="image/*" capture="environment" hidden>
 <input type="file" id="fileShelfMany" accept="image/*" multiple hidden>
 <input type="file" id="fileCover" accept="image/*" capture="environment" hidden>
@@ -301,6 +322,19 @@ En sonda başka hiçbir şey yazmadan yalnızca şu JSON'u ver: {"kapak":"","isb
   const ms=txt.match(/\{[^{}]*"kapak"[^{}]*\}/g);if(ms){try{o=JSON.parse(ms[ms.length-1])}catch(e){}}
   if(!o.kapak){const u=txt.match(/https?:\/\/[^\s"')\]]+\.(?:jpe?g|png|webp)(?:\?[^\s"')\]]*)?/i);if(u)o.kapak=u[0]}
   return {coverUrl:/^https:\/\//.test(o.kapak||'')?o.kapak:'',isbn:cleanIsbn(o.isbn),publisher:String(o.yayinevi||'').trim(),pages:String(o.sayfa||'').replace(/\D/g,''),year:String(o.yil||'').replace(/\D/g,'').slice(0,4)}}
+async function claudeStream(prompt,blobs,kind,onDelta){const key=setting('key');if(!key)throw{code:'nokey'};
+  const content=[];for(const bl of blobs)content.push({type:'image',source:{type:'base64',media_type:'image/jpeg',data:await b64(bl)}});
+  content.push({type:'text',text:prompt+'\n\nYanıtını yalnızca sonuc aracını bir kez çağırarak ver; başka metin yazma.'});
+  const body={model:setting('model')||MODEL_DEFAULT,max_tokens:4096,stream:true,messages:[{role:'user',content}],tools:[{name:'sonuc',description:'Okunan bilgileri bu araçla döndür.',input_schema:SCHEMAS[kind]}],tool_choice:{type:'auto'}};
+  const r=await fetch('https://api.anthropic.com/v1/messages',{method:'POST',headers:{'x-api-key':key,'anthropic-version':'2023-06-01','content-type':'application/json','anthropic-dangerous-direct-browser-access':'true'},body:JSON.stringify(body)});
+  if(!r.ok){const j=await r.json().catch(()=>({}));throw{code:r.status===401?'badkey':r.status===429?'rate':'api',message:(j.error&&j.error.message)||('HTTP '+r.status)}}
+  if(!r.body||!r.body.getReader){const t=await r.text();throw{code:'api',message:t.slice(0,120)}}
+  const rd=r.body.getReader(),dec=new TextDecoder();let buf='',txt='',js='';
+  for(;;){const {value,done}=await rd.read();if(done)break;buf+=dec.decode(value,{stream:true});let k;
+    while((k=buf.indexOf('\n\n'))>-1){const ev=buf.slice(0,k);buf=buf.slice(k+2);const line=ev.split('\n').find(l=>l.startsWith('data:'));if(!line)continue;let d;try{d=JSON.parse(line.slice(5))}catch(e){continue}
+      if(d.type==='content_block_delta'&&d.delta){if(d.delta.type==='text_delta')txt+=d.delta.text||'';else if(d.delta.type==='input_json_delta')js+=d.delta.partial_json||'';onDelta&&onDelta(js||txt)}
+      else if(d.type==='error')throw{code:'api',message:(d.error&&d.error.message)||'akış hatası'}}}
+  if(js){try{return JSON.parse(js)}catch(e){}}return looseJSON(js||txt)}
 async function olByIsbn(isbn){const j=await getJSON('https://openlibrary.org/api/books?bibkeys=ISBN:'+isbn+'&format=json&jscmd=data');const v=j['ISBN:'+isbn];if(!v)return null;
   return {title:v.title||'',author:(v.authors||[]).map(a=>a.name).join(', '),publisher:(v.publishers||[]).map(p=>p.name).join(', '),year:((v.publish_date||'').match(/\d{4}/)||[''])[0],pages:v.number_of_pages?String(v.number_of_pages):'',coverUrl:v.cover?(v.cover.large||v.cover.medium||''):''}}
 async function olSearch(title,author){const q=encodeURIComponent((title+' '+(author||'')).trim());
@@ -533,7 +567,7 @@ function scanBody(){
     el.innerHTML=`<div class="drop"><h2 style="font-size:24px">Rafın fotoğrafını çekin</h2><p>Sırtlar net ve düz görünsün; her fotoğrafta tek raf en iyisi.</p>
       <div class="acts"><button class="btn pri" id="shotShelf">${ic('cam')}Fotoğraf çek</button><button class="btn" id="pickShelf">Galeriden</button></div>
 
-      <p id="scanMsg" style="margin:12px 0 0"></p><div class="thumbs" id="thumbs"></div></div>
+      <p id="scanMsg" style="margin:12px 0 0"></p></div><div id="jobs"></div>
       <div id="review"></div>`;
     $('#shotShelf').onclick=()=>$('#fileShelf').click();$('#pickShelf').onclick=()=>$('#fileShelfMany').click();
     renderReview();
@@ -567,13 +601,27 @@ $('#fileShelf').onchange=e=>{scanShelf([...e.target.files]);e.target.value=''};
 $('#fileShelfMany').onchange=e=>{scanShelf([...e.target.files]);e.target.value=''};
 async function scanShelf(files){
   const L=lastLoc();
-  for(const f of files){busy++;msg();const th=document.createElement('img');th.src=URL.createObjectURL(f);$('#thumbs')&&$('#thumbs').append(th);
-    try{const v=await claude(P_SHELF,[await shrink(f,1600)],'shelf');const have=new Set(books.map(keyOf)),inP=new Set(pending.map(keyOf));
+  for(const f of files){busy++;msg();
+    const job=document.createElement('div');job.className='job';const url=URL.createObjectURL(f);
+    job.innerHTML=`<div class="jthumb"><img src="${url}" alt=""><i class="scanline"></i></div><div class="jbody"><ol class="steps">
+      <li class="on">Fotoğraf hazırlanıyor</li><li>Claude sırtları okuyor <b class="sec"></b></li><li>Liste hazırlanıyor</li></ol>
+      <div class="prog"><i style="width:4%"></i></div><div class="live" aria-live="polite"></div></div>`;
+    const box=$('#jobs');if(box)box.prepend(job);
+    const st=[...job.querySelectorAll('.steps li')],bar=job.querySelector('.prog i'),live=job.querySelector('.live'),sec=job.querySelector('.sec');
+    const step=i=>st.forEach((li,k)=>{li.className=k<i?'ok':k===i?'on':''});
+    const t0=Date.now();let seen=new Set();
+    const tick=setInterval(()=>{const t=(Date.now()-t0)/1000;sec.textContent=Math.round(t)+' sn';bar.style.width=Math.min(92,8+84*(1-Math.exp(-t/16)))+'%'},250);
+    try{const img=await shrink(f,1600);step(1);
+      const v=await claudeStream(P_SHELF,[img],'shelf',acc=>{for(const m of acc.matchAll(/"baslik"\s*:\s*"((?:[^"\\]|\\.)*)"/g)){let t=m[1];try{t=JSON.parse('"'+t+'"')}catch(e){}t=t.trim();if(t&&!seen.has(t)&&!/^[(\[]|okunmuyor|okunamad/i.test(t)){seen.add(t);const s=document.createElement('span');s.textContent=t;live.append(s);sec.textContent=seen.size+' kitap · '+Math.round((Date.now()-t0)/1000)+' sn'}}});
+      step(2);const have=new Set(books.map(keyOf)),inP=new Set(pending.map(keyOf));let added=0;
       for(const x of (v.kitaplar||[])){const p={id:nid(),title:String(x.baslik||'').trim(),author:String(x.yazar||'').trim(),publisher:String(x.yayinevi||'').trim(),loc:L,low:x.emin==='dusuk',guess:!!x.tahmin};
-        if(!p.title||/^[(\[]|okunmuyor|okunamad|belirsiz|bilinmiyor/i.test(p.title)||inP.has(keyOf(p)))continue;inP.add(keyOf(p));p.dup=have.has(keyOf(p));p.sel=!p.dup;pending.push(p)}
-      renderReview()}catch(e){$('#scanMsg')&&($('#scanMsg').innerHTML='<span class="err">'+esc(errText(e))+'</span>')}finally{busy--;msg()}}
+        if(!p.title||/^[(\[]|okunmuyor|okunamad|belirsiz|bilinmiyor/i.test(p.title)||inP.has(keyOf(p)))continue;inP.add(keyOf(p));p.dup=have.has(keyOf(p));p.sel=!p.dup;pending.push(p);added++}
+      step(3);job.classList.add('done');bar.style.width='100%';st[2].textContent=added?added+' kitap bulundu — aşağıda kontrol edin':'Bu fotoğrafta kitap okunamadı';st[2].className=added?'ok':'bad';
+      renderReview();if(added){const r=$('#review');if(r)setTimeout(()=>r.scrollIntoView({behavior:'smooth',block:'start'}),300)}
+    }catch(e){job.classList.add('fail');const cur=st.find(li=>li.className==='on')||st[1];cur.className='bad';cur.textContent=errText(e)}
+    finally{clearInterval(tick);busy--;msg()}}
 }
-function msg(){const m=$('#scanMsg');if(!m)return;if(busy)m.textContent='Sırtlar okunuyor… ('+busy+' fotoğraf) — 15-40 saniye sürebilir.';else if(!m.querySelector('.err'))m.textContent=''}
+function msg(){const m=$('#scanMsg');if(!m)return;if(busy)m.textContent='';else if(!m.querySelector('.err'))m.textContent=''}
 function renderReview(){const el=$('#review');if(!el)return;if(!pending.length){el.innerHTML='';return}
   const n=pending.filter(p=>p.sel).length;
   el.innerHTML=`<div class="sec"><h2>Bulunan kitaplar</h2><button class="btn sm" id="togAll">Tümü</button></div>
@@ -588,12 +636,13 @@ async function addPending(){const sel=pending.filter(p=>p.sel&&p.title.trim());i
   const added=[];for(const p of sel){const b=blank();Object.assign(b,{id:p.id,title:p.title.trim(),author:p.author.trim(),publisher:p.publisher});if(p.loc)setLoc(b,p.loc.c,p.loc.s);if(p.low)b.unv=['title'];await save(b);added.push(b)}
   pending=pending.filter(p=>!p.sel);toast(added.length+' kitap eklendi — bilgiler internetten tamamlanıyor');location.hash='#/';enrichMany(added)}
 let enrichRun=null;
-async function enrichMany(list,onProg,useClaude=setting('aiCovers')==='1'){if(enrichRun)return;enrichRun={done:0,total:list.length};let filled=0,aiErr=null;
+async function enrichMany(list,onProg,useClaude=setting('aiCovers')==='1'){if(enrichRun)return;enrichRun={done:0,total:list.length};let filled=0,aiErr=null;const bp=$('#bgProg');const bpu=()=>{if(!bp)return;bp.hidden=false;$('#bgTxt').textContent='İnternetten bilgi ve kapak aranıyor · '+enrichRun.done+' / '+enrichRun.total;$('#bgBar').style.width=Math.round(enrichRun.done/enrichRun.total*100)+'%'};bpu();
   for(const b of list){try{const c=books.find(x=>x.id===b.id);if(c){const copy=JSON.parse(JSON.stringify(c));let n=await enrich(copy);
       if(useClaude&&!aiErr&&!copy.coverUrl&&!copy.coverLocal&&setting('key')){try{const r=await claudeCover(copy);if(r.coverUrl&&!(await imgOk(r.coverUrl)))r.coverUrl='';n+=merge(copy,r)}catch(e){aiErr=e}}
       if(n){await save(copy);filled++;if(curRoute()==='lib')libList()}}}catch(e){}
-    enrichRun.done++;onProg&&onProg(enrichRun)}
-  enrichRun=null;if(curRoute()==='lib'||curRoute()==='set')render();toast(aiErr?'Claude ile arama durdu: '+errText(aiErr):filled+' kitabın bilgileri/kapağı internetten tamamlandı');return filled}
+    enrichRun.done++;bpu();onProg&&onProg(enrichRun)}
+  if(bp)setTimeout(()=>bp.hidden=true,600);
+  enrichRun=null;if(curRoute()==='lib'||curRoute()==='set')render();toast(aiErr?'Claude ile arama durdu: '+errText(aiErr):filled?filled+' kitabın bilgileri/kapağı internetten tamamlandı':'İnternette yeni bilgi ya da kapak bulunamadı');return filled}
 /* barkod */
 async function startBarcode(){const cam=$('#cam');
   if(!('BarcodeDetector' in window)){cam.innerHTML='<div style="padding:24px"><p>Bu tarayıcı canlı barkod okumayı desteklemiyor. Barkodun fotoğrafını çekin, Claude okusun.</p><button class="btn pri" id="barShot">'+ic('cam')+'Barkod fotoğrafı</button></div>';
