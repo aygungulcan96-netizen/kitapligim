@@ -124,19 +124,27 @@ a{color:var(--wine)}
 .bc-top b{font:400 22px/1.1 var(--serif)}.bc-top span{font-size:13px;opacity:.8}
 .bc-ed{min-width:44px;height:40px;border-radius:20px;border:1px solid rgba(255,255,255,.3);background:rgba(0,0,0,.15);color:inherit;font-weight:700;font-size:14px;padding:0 12px}
 .bcase.light .bc-ed{border-color:rgba(0,0,0,.2);background:rgba(255,255,255,.4)}
-.plank{display:block;text-decoration:none;color:inherit;margin-top:8px;position:relative;border-radius:8px 8px 3px 3px;background:rgba(0,0,0,.30);box-shadow:inset 0 6px 10px rgba(0,0,0,.25)}
+.plank{display:block;margin-top:6px;position:relative;border-radius:8px 8px 3px 3px;background:rgba(0,0,0,.30);box-shadow:inset 0 6px 10px rgba(0,0,0,.25)}
 .bcase.light .plank{background:rgba(255,255,255,.45);box-shadow:inset 0 6px 10px rgba(120,80,40,.15)}
 .bcase.light .plank::after{filter:brightness(.86)}
 .plank::after{content:"";position:absolute;left:-4px;right:-4px;bottom:-7px;height:8px;border-radius:2px;background:var(--wood);filter:brightness(1.25);box-shadow:0 3px 4px rgba(0,0,0,.3)}
-.spines{height:124px;display:flex;align-items:flex-end;gap:3px;padding:10px 10px 0;overflow:hidden}
-.spines i{display:flex;align-items:center;justify-content:center;flex:none;border-radius:3px 3px 0 0;overflow:hidden;box-shadow:inset -3px 0 0 rgba(0,0,0,.12),inset 2px 0 0 rgba(255,255,255,.25),inset 0 8px 0 rgba(255,255,255,.18)}
-.spines i span{writing-mode:vertical-rl;transform:rotate(180deg);font:700 12.5px/1 var(--sans);letter-spacing:.01em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-height:calc(100% - 16px)}
+.spines{height:126px;display:flex;align-items:flex-end;gap:2px;padding:10px 12px 0;overflow-x:auto;overflow-y:hidden;scrollbar-width:none;-webkit-overflow-scrolling:touch;overscroll-behavior-x:contain;scroll-behavior:smooth}
+.spines::-webkit-scrollbar{display:none}
+.spines.many{-webkit-mask-image:linear-gradient(90deg,#000 88%,transparent);mask-image:linear-gradient(90deg,#000 88%,transparent)}
+.spines::after{content:"";flex:none;width:12px}
+.sp{position:relative;display:flex;align-items:center;justify-content:center;flex:none;text-decoration:none;border-radius:2px 2px 1px 1px;overflow:hidden;
+  background:linear-gradient(90deg,color-mix(in srgb,var(--c) 62%,#000) 0%,var(--c) 16%,color-mix(in srgb,var(--c) 70%,#fff) 40%,var(--c) 62%,color-mix(in srgb,var(--c) 72%,#000) 92%,color-mix(in srgb,var(--c) 55%,#000) 100%);
+  box-shadow:1px 0 2px rgba(0,0,0,.18)}
+.sp::before,.sp::after{content:"";position:absolute;left:0;right:0;height:2px;background:linear-gradient(90deg,rgba(255,255,255,.15),rgba(255,236,190,.75),rgba(255,255,255,.15))}
+.sp::before{top:9px}.sp::after{bottom:8px}
+.sp span{writing-mode:vertical-rl;transform:rotate(180deg);font:600 11.5px/1 var(--sans);letter-spacing:.02em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-height:calc(100% - 26px);text-shadow:0 1px 1px rgba(0,0,0,.12)}
+.sp:active{transform:translateY(-6px)}.sp:focus-visible{outline:3px solid var(--teal);outline-offset:1px}
 .spines .more{flex:none;align-self:center;margin-left:6px;font-size:14px;font-weight:700;padding:4px 10px;border-radius:12px;background:rgba(255,255,255,.7);color:var(--ink)}
-.spines i.lean{transform:rotate(7deg);transform-origin:bottom left;margin-left:6px}
+.sp.lean{transform:rotate(6deg);transform-origin:bottom left;margin-left:6px}
 .spines .emp{font-size:13px;opacity:.7;align-self:center;margin:0 auto}
 .pl{position:absolute;left:10px;top:-2px;transform:translateY(-50%);font-size:12px;font-weight:700;background:rgba(0,0,0,.55);color:#fff;padding:1px 9px;border-radius:9px;display:none}
 .plank:focus-visible .pl,.plank:hover .pl{display:block}
-.plab{display:flex;justify-content:space-between;font-size:13px;font-weight:600;opacity:.85;padding:10px 4px 0}
+.plab{display:flex;justify-content:space-between;align-items:center;min-height:36px;font-size:14px;font-weight:700;color:inherit;text-decoration:none;opacity:.9;padding:8px 4px 0}
 .addcase{width:100%;margin-top:14px;border-style:dashed}
 .unplaced{display:flex;align-items:center;gap:12px;padding:12px 14px;margin-top:14px;text-decoration:none;color:inherit}
 /* plak dizisi (coverflow) */
@@ -368,12 +376,12 @@ function nav(cur){return `<nav class="nav" aria-label="Ana menü">
 
 /* ================= KÜTÜPHANE ================= */
 let filt={q:'',f:'all'};
-function spinesHTML(list){const n=list.length;if(!n)return '<span class="emp">boş raf</span>';const MAX=8;
-  return list.slice(0,MAX).map((b,i)=>{const s=b.id.length*7+i*37+b.title.length*3,col=colOf(b.id);return `<i class="${i===n-1&&n<MAX&&n>3?'lean':''}" style="background:${col};color:${textOn(col)};height:${80+(s%19)}%;width:${26+(s%7)}px"><span>${esc(b.title)}</span></i>`}).join('')+(n>MAX?`<span class="more">+${n-MAX}</span>`:'')}
+function spinesHTML(list,key){const n=list.length;if(!n)return '<span class="emp">boş raf — kitap eklemek için rafın adına dokunun</span>';
+  return list.map((b,i)=>{const s=b.id.length*7+i*37+b.title.length*3,col=colOf(b.id);return `<a href="#/raf/${key}" data-k="${key}" data-i="${i}" class="sp${i===n-1&&n>3?' lean':''}" style="--c:${col};color:${textOn(col)};height:${78+(s%20)}%;width:${19+(s%5)}px" aria-label="${esc(b.title)}"><span>${esc(b.title)}</span></a>`}).join('')}
 function caseHTML(c){const total=books.filter(b=>b.caseId===c.id&&placed(b)).length;
   return `<section class="bcase ${isLight(c.wood)?'light':''}" style="--wood:${c.wood}" aria-label="${esc(c.name)}">
    <div class="bc-top"><div><b>${esc(c.name)}</b> <span>· ${total} kitap</span></div><button class="bc-ed" data-editcase="${c.id}">Düzenle</button></div>
-   ${c.shelves.map(s=>{const l=onShelf(c.id,s.id);return `<div class="plab"><span>${esc(s.name)}</span><span>${l.length}</span></div><a class="plank" href="#/raf/${c.id}/${s.id}" aria-label="${esc(s.name)}, ${l.length} kitap"><div class="spines">${spinesHTML(l)}</div></a>`}).join('')}
+   ${c.shelves.map(s=>{const l=onShelf(c.id,s.id),k=c.id+'/'+s.id;return `<a class="plab" href="#/raf/${k}"><span>${esc(s.name)}</span><span>${l.length} kitap ›</span></a><div class="plank"><div class="spines ${l.length>12?'many':''}">${spinesHTML(l,k)}</div></div>`}).join('')}
   </section>`}
 function libView(){
   const n=books.length,read=books.filter(b=>b.read).length,late=books.filter(b=>b.loan&&b.loan.due&&days(b.loan.due)>0).length,loaned=books.filter(b=>b.loan).length;
@@ -407,6 +415,7 @@ function libBind(){
   const q=$('#q');if(q)q.oninput=()=>{const was=!!filt.q;filt.q=q.value;if(was!==!!filt.q){const pos=q.selectionStart;render();const nq=$('#q');nq.focus();nq.setSelectionRange(pos,pos)}else libList()};
   document.querySelectorAll('[data-f]').forEach(b=>b.onclick=()=>{filt.f=b.dataset.f;render()});
   document.querySelectorAll('[data-editcase]').forEach(b=>b.onclick=()=>caseEditor(caseOf(b.dataset.editcase)));
+  document.querySelectorAll('.sp[data-k]').forEach(a=>a.onclick=()=>{cfPos[a.dataset.k]=+a.dataset.i});
   const ac=$('#addCase');if(ac)ac.onclick=()=>caseEditor(null);
 }
 
