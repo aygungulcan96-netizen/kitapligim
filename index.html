@@ -153,6 +153,10 @@ a{color:var(--wine)}
 .tabs2{display:flex;gap:8px;overflow-x:auto;margin:12px -18px 0;padding:0 18px 4px;scrollbar-width:none}
 .tabs2 a{flex:none;height:40px;padding:0 16px;border-radius:20px;border:1px solid var(--line);display:flex;align-items:center;font-weight:600;font-size:15px;color:var(--ink2);text-decoration:none;background:#fff}
 .tabs2 a[aria-current=page]{background:var(--ink);border-color:var(--ink);color:#fff}
+/* çoklu seçim işareti */
+.bk .mpk{position:absolute;top:6px;right:6px;width:28px;height:28px;border-radius:14px;border:2px solid #fff;background:rgba(0,0,0,.35);box-shadow:0 1px 4px rgba(0,0,0,.4);z-index:3}
+.bk.on .cv{outline:4px solid var(--wine);outline-offset:2px}.bk.on .mpk{background:var(--wine)}
+.bk.on .mpk::after{content:"";position:absolute;left:8px;top:3px;width:7px;height:13px;border:solid #fff;border-width:0 3px 3px 0;transform:rotate(45deg)}
 /* yer seçici */
 .pk-case{margin-top:14px;border-radius:16px;padding:10px;background:var(--wood);color:#FFF8EF}
 .pk-case.light{color:var(--ink)}
@@ -303,7 +307,7 @@ const P_SHELF=`Bu fotoğraf bir ev kitaplığının rafını gösteriyor. Sırt�
 Her kitap için sırtta yazanı oku: kitap adı, yazar, varsa yayınevi. Kitaplar Türkçe, İngilizce, Fransızca veya başka dillerde olabilir; Türkçe karakterleri (ç, ğ, ı, İ, ö, ş, ü) doğru yaz.
 - Büyük harfle yazılmış başlıkları normal başlık yazımına çevir.
 - Yazar sırtta okunmuyor ama kitabı kesin tanıyorsan yazarı ekle ve "tahmin": true yap.
-- Okuyamadığını uydurma; kısmen okunuyorsa okunanı yaz ve "emin": "dusuk" ver.
+- Başlığını hiç okuyamadığın kitabı listeye HİÇ ekleme; parantez içinde açıklama ya da "başlık okunmuyor" gibi yer tutucu yazma. Kısmen okunuyorsa yalnızca okunan kelimeleri yaz ve "emin": "dusuk" ver.
 Sonucu sonuc aracıyla döndür, şu alanlarla: {"kitaplar":[{"baslik":"","yazar":"","yayinevi":"","emin":"yuksek|orta|dusuk","tahmin":false}]}`;
 const P_ONE=`Bu fotoğrafların hepsi TEK bir kitaba ait: kapak, künye sayfası, arka kapak veya barkod olabilir.
 Fotoğraflarda GÖRDÜĞÜN bilgileri yaz: kitap adı, yazar, orijinal adı (çeviri ise), çevirmen, yayınevi, bu baskının yılı, baskı numarası, sayfa sayısı, ISBN (yalnızca rakam ve X), dil.
@@ -389,7 +393,8 @@ function shelfView(cid,sid){
      <div class="cfnav"><button id="cfPrev" aria-label="Önceki">${ic('back')}</button><span id="cfCount"></span><button id="cfNext" aria-label="Sonraki">${ic('back').replace('M15 5l-7 7 7 7','M9 5l7 7-7 7')}</button></div><div style="height:16px"></div></div>
      <div class="cfinfo" id="cfInfo"></div>`:
      `<div class="empty" style="margin-top:16px">${un?'Bütün kitaplar rafında.':'Bu raf boş.'}</div>`}
-   ${un?'':`<div class="acts" style="margin-top:16px"><button class="btn pri" id="addHere">${ic('scan',20)}Bu rafa kitap ekle</button><button class="btn" id="moveHere">${ic('plus',20)}Rafsızlardan ekle</button></div>`}
+   ${list.length?`<button class="btn ${un?'pri':''}" id="multiBtn" style="width:100%;margin-top:16px">${ic('check',20)}${un?'Çoklu seç ve rafa koy':'Çoklu seç ve taşı'}</button>`:''}
+   ${un?'':`<div class="acts" style="margin-top:12px"><button class="btn pri" id="addHere">${ic('scan',20)}Bu rafa kitap ekle</button><button class="btn" id="moveHere">${ic('plus',20)}Rafsızlardan ekle</button></div>`}
   </div>${nav('lib')}`}
 function shelfBind(cid,sid){
   hydrateCovers();
@@ -397,6 +402,9 @@ function shelfBind(cid,sid){
   const c=caseOf(cid),s=c&&(c.shelves.find(x=>x.id===sid)||c.shelves[0]);
   const ah=$('#addHere');if(ah)ah.onclick=()=>{setting('lastLoc',JSON.stringify({c:c.id,s:s.id}));scanMode='shelf';location.hash='#/tara'};
   const mh=$('#moveHere');if(mh)mh.onclick=()=>pickBooks(c,s);
+  const mb=$('#multiBtn');if(mb)mb.onclick=()=>{const un=cid==='yersiz';const list=un?books.filter(b=>!placed(b)):onShelf(c.id,s.id);
+    multiPick(list,{title:un?'Rafa koyulacakları seçin':s.name+' — taşınacakları seçin',hint:'Kitaplara dokunun ya da “Tümünü seç”e basın.',action:n=>n?n+' kitap seçildi — raf seç':'Kitap seçin',
+      onDone:ids=>pickPlace(null,(nc,ns)=>moveMany(ids,nc,ns),{title:ids.length+' kitap nereye?',allowNone:!un})})};
   const cf=$('#cf');if(!cf)return;const items=[...cf.querySelectorAll('.cfi')];let cur=-1,raf=0;
   const show=i=>{const b=books.find(x=>x.id===items[i].dataset.id);if(!b)return;cfPos[cf.dataset.key]=i;$('#cfCount').textContent=(i+1)+' / '+items.length;
     const info=$('#cfInfo');const un=cid==='yersiz';
@@ -446,14 +454,23 @@ function caseEditor(c,after){const isNew=!c;const d=c?JSON.parse(JSON.stringify(
    const del=$('#ceDel');if(del)del.onclick=async()=>{if(!del.dataset.sure){del.dataset.sure=1;del.textContent='Emin misiniz? Kitaplar silinmez, rafsız kalır';return}
      places=places.filter(p=>p.id!==d.id);savePlaces();for(const b of books.filter(b=>b.caseId===d.id)){const cp=JSON.parse(JSON.stringify(b));setLoc(cp,'','');await save(cp)}close();toast('Kitaplık silindi');location.hash='#/';render()}};
   draw()}
-/* ---- rafsızlardan seçip ekle ---- */
-function pickBooks(c,s){const un=books.filter(b=>!placed(b)).concat(books.filter(b=>placed(b)&&!(b.caseId===c.id&&b.shelfId===s.id)));const sel=new Set();
-  const {box,close}=sheet(`<h2 style="font-size:24px">${esc(s.name)} rafına ekle</h2><p class="mute" style="margin:4px 0 0;font-size:15px">Kitaplara dokunarak seçin. Önce rafsız olanlar gösteriliyor.</p>
-   <div class="grid" style="grid-template-columns:repeat(auto-fill,minmax(84px,1fr))">${un.map(b=>`<button class="bk" data-pick="${b.id}" aria-pressed="false" style="position:relative">${coverHTML(b)}<span class="t" style="font-size:13px">${esc(b.title)}</span>${placed(b)?`<span class="a">${esc(b.shelf)}</span>`:''}</button>`).join('')||'<p class="mute">Eklenecek kitap yok.</p>'}</div>
-   <div style="position:sticky;bottom:0;padding-top:12px;background:var(--bg)"><button class="btn pri" id="pbOk" style="width:100%" disabled>Seçilenleri koy</button></div>`,'Kitap seç');
+/* ---- çoklu seçim ---- */
+function multiPick(list,{title,hint,action,onDone}){const sel=new Set();
+  const {box,close}=sheet(`<div style="display:flex;justify-content:space-between;align-items:flex-start;gap:10px"><div><h2 style="font-size:24px">${esc(title)}</h2><p class="mute" style="margin:4px 0 0;font-size:15px">${esc(hint)}</p></div>
+     <button class="btn sm" id="mpAll" style="flex:none">Tümünü seç</button></div>
+   <div class="grid" style="grid-template-columns:repeat(auto-fill,minmax(84px,1fr))">${list.map(b=>`<button class="bk" data-pick="${b.id}" aria-pressed="false" style="position:relative">${coverHTML(b)}<span class="mpk" aria-hidden="true"></span><span class="t" style="font-size:13px">${esc(b.title)}</span>${placed(b)?`<span class="a">${esc(b.shelf)}</span>`:''}</button>`).join('')||'<p class="mute">Kitap yok.</p>'}</div>
+   <div style="position:sticky;bottom:0;padding:12px 0 2px;background:var(--bg);display:flex;gap:10px"><button class="btn" id="mpX" style="flex:1">Vazgeç</button><button class="btn pri" id="mpOk" style="flex:2" disabled>${esc(action(0))}</button></div>`,'Kitap seç');
   hydrateCovers(box);
-  box.querySelectorAll('[data-pick]').forEach(b=>b.onclick=()=>{const id=b.dataset.pick;if(sel.has(id))sel.delete(id);else sel.add(id);b.setAttribute('aria-pressed',sel.has(id));b.querySelector('.cv').style.outline=sel.has(id)?'4px solid var(--wine)':'';b.querySelector('.cv').style.outlineOffset='2px';$('#pbOk').disabled=!sel.size;$('#pbOk').textContent=sel.size?sel.size+' kitabı '+s.name+' rafına koy':'Seçilenleri koy'});
-  $('#pbOk').onclick=async()=>{for(const id of sel){const cp=JSON.parse(JSON.stringify(books.find(x=>x.id===id)));setLoc(cp,c.id,s.id);await save(cp)}close();toast(sel.size+' kitap yerleştirildi');render()}}
+  const paint=()=>{box.querySelectorAll('[data-pick]').forEach(b=>{const on=sel.has(b.dataset.pick);b.setAttribute('aria-pressed',on);b.classList.toggle('on',on)});
+    $('#mpOk').disabled=!sel.size;$('#mpOk').textContent=action(sel.size);$('#mpAll').textContent=sel.size===list.length&&list.length?'Seçimi kaldır':'Tümünü seç'};
+  box.querySelectorAll('[data-pick]').forEach(b=>b.onclick=()=>{const id=b.dataset.pick;sel.has(id)?sel.delete(id):sel.add(id);paint()});
+  $('#mpAll').onclick=()=>{if(sel.size===list.length)sel.clear();else list.forEach(b=>sel.add(b.id));paint()};
+  $('#mpX').onclick=close;$('#mpOk').onclick=()=>{const ids=[...sel];close();onDone(ids)}}
+async function moveMany(ids,c,s){for(const id of ids){const cp=JSON.parse(JSON.stringify(books.find(x=>x.id===id)));setLoc(cp,c,s);await save(cp)}
+  toast(ids.length+' kitap '+(c?locName(c,s)+' rafına kondu':'rafsız bırakıldı'));render()}
+/* ---- rafsızlardan seçip ekle ---- */
+function pickBooks(c,s){const list=books.filter(b=>!placed(b)).concat(books.filter(b=>placed(b)&&!(b.caseId===c.id&&b.shelfId===s.id)));
+  multiPick(list,{title:s.name+' rafına ekle',hint:'Kitaplara dokunarak seçin. Önce rafsız olanlar gösteriliyor.',action:n=>n?n+' kitabı '+s.name+' rafına koy':'Seçilenleri koy',onDone:ids=>moveMany(ids,c.id,s.id)})}
 
 /* ================= TARA ================= */
 let scanMode='shelf',pending=[],stream=null,detTimer=null,oneFiles={cover:null,info:[]};
@@ -511,7 +528,7 @@ async function scanShelf(files){
   for(const f of files){busy++;msg();const th=document.createElement('img');th.src=URL.createObjectURL(f);$('#thumbs')&&$('#thumbs').append(th);
     try{const v=await claude(P_SHELF,[await shrink(f,1600)],'shelf');const have=new Set(books.map(keyOf)),inP=new Set(pending.map(keyOf));
       for(const x of (v.kitaplar||[])){const p={id:nid(),title:String(x.baslik||'').trim(),author:String(x.yazar||'').trim(),publisher:String(x.yayinevi||'').trim(),loc:L,low:x.emin==='dusuk',guess:!!x.tahmin};
-        if(!p.title||inP.has(keyOf(p)))continue;inP.add(keyOf(p));p.dup=have.has(keyOf(p));p.sel=!p.dup;pending.push(p)}
+        if(!p.title||/^[(\[]|okunmuyor|okunamad|belirsiz|bilinmiyor/i.test(p.title)||inP.has(keyOf(p)))continue;inP.add(keyOf(p));p.dup=have.has(keyOf(p));p.sel=!p.dup;pending.push(p)}
       renderReview()}catch(e){$('#scanMsg')&&($('#scanMsg').innerHTML='<span class="err">'+esc(errText(e))+'</span>')}finally{busy--;msg()}}
 }
 function msg(){const m=$('#scanMsg');if(!m)return;if(busy)m.textContent='Sırtlar okunuyor… ('+busy+' fotoğraf) — 15-40 saniye sürebilir.';else if(!m.querySelector('.err'))m.textContent=''}
