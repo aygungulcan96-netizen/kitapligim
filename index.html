@@ -271,6 +271,7 @@ async function coverSrc(b){if(b.coverLocal){if(urlCache.has(b.id))return urlCach
 let books=[];
 const FIELDS=[['title','Başlık'],['author','Yazar'],['origTitle','Orijinal adı'],['translator','Çevirmen'],['publisher','Yayınevi'],['year','Baskı yılı'],['edition','Baskı'],['pages','Sayfa'],['isbn','ISBN'],['lang','Dil'],['firstYear','İlk yayın yılı'],['genre','Tür'],['summary','Özet',1]];
 const KEYS=FIELDS.map(f=>f[0]);
+const needsWeb=b=>!b.isbn||(!b.coverUrl&&!b.coverLocal)||!b.publisher||!(b.year||b.firstYear)||!b.pages;
 function blank(){const b={id:nid(),added:today(),read:false,note:'',loan:null,loans:[],web:[],unv:[],coverUrl:'',coverLocal:false,shelf:'',caseId:'',shelfId:''};KEYS.forEach(k=>b[k]='');return b}
 async function save(b){b.web=(b.web||[]).filter(k=>b[k]);b.unv=(b.unv||[]).filter(k=>b[k]);const i=books.findIndex(x=>x.id===b.id);if(i>-1)books[i]=b;else books.push(b);await dbPut(b)}
 async function remove(id){books=books.filter(b=>b.id!==id);await dbDel(id);await coverDel(id).catch(()=>{});urlCache.delete(id)}
@@ -469,7 +470,8 @@ function shelfView(cid,sid){
      <div class="cfnav"><button id="cfPrev" aria-label="Önceki">${ic('back')}</button><span id="cfCount"></span><button id="cfNext" aria-label="Sonraki">${ic('back').replace('M15 5l-7 7 7 7','M9 5l7 7-7 7')}</button></div><div style="height:16px"></div></div>
      <div class="cfinfo" id="cfInfo"></div>`:
      `<div class="empty" style="margin-top:16px">${un?'Bütün kitaplar rafında.':'Bu raf boş.'}</div>`}
-   ${list.length?`<button class="btn ${un?'pri':''}" id="multiBtn" style="width:100%;margin-top:16px">${ic('check',20)}${un?'Çoklu seç ve rafa koy':'Çoklu seç ve taşı'}</button>`:''}
+   ${list.length?`<button class="btn" id="webShelf" style="width:100%;margin-top:16px">${ic('globe',20)}${(()=>{const m=list.filter(needsWeb).length;return m?'Bu raftaki '+m+' kitabın eksiklerini internetten tamamla':'Bu raftaki bilgiler tam — yine de tara'})()}</button>`:''}
+   ${list.length?`<button class="btn ${un?'pri':''}" id="multiBtn" style="width:100%;margin-top:12px">${ic('check',20)}${un?'Çoklu seç ve rafa koy':'Çoklu seç ve taşı'}</button>`:''}
    ${un?'':`<div class="acts" style="margin-top:12px"><button class="btn pri" id="addHere">${ic('scan',20)}Bu rafa kitap ekle</button><button class="btn" id="moveHere">${ic('plus',20)}Rafsızlardan ekle</button></div>`}
   </div>${nav('lib')}`}
 function shelfBind(cid,sid){
@@ -478,6 +480,8 @@ function shelfBind(cid,sid){
   const c=caseOf(cid),s=c&&(c.shelves.find(x=>x.id===sid)||c.shelves[0]);
   const ah=$('#addHere');if(ah)ah.onclick=()=>{setting('lastLoc',JSON.stringify({c:c.id,s:s.id}));scanMode='shelf';location.hash='#/tara'};
   const mh=$('#moveHere');if(mh)mh.onclick=()=>pickBooks(c,s);
+  const ws=$('#webShelf');if(ws)ws.onclick=async()=>{if(enrichRun){toast('Arama zaten sürüyor');return}const L=cid==='yersiz'?books.filter(b=>!placed(b)):onShelf(c.id,s.id);const m=L.filter(needsWeb);
+    ws.disabled=true;ws.textContent='Aranıyor…';await enrichMany(m.length?m:L,p=>{const el=$('#webShelf');if(el)el.textContent='Aranıyor… '+p.done+' / '+p.total})};
   const mb=$('#multiBtn');if(mb)mb.onclick=()=>{const un=cid==='yersiz';const list=un?books.filter(b=>!placed(b)):onShelf(c.id,s.id);
     multiPick(list,{title:un?'Rafa koyulacakları seçin':s.name+' — taşınacakları seçin',hint:'Kitaplara dokunun ya da “Tümünü seç”e basın.',action:n=>n?n+' kitap seçildi — raf seç':'Kitap seçin',
       onDone:ids=>pickPlace(null,(nc,ns)=>moveMany(ids,nc,ns),{title:ids.length+' kitap nereye?',allowNone:!un})})};
@@ -642,7 +646,7 @@ async function enrichMany(list,onProg,useClaude=setting('aiCovers')==='1'){if(en
       if(n){await save(copy);filled++;if(curRoute()==='lib')libList()}}}catch(e){}
     enrichRun.done++;bpu();onProg&&onProg(enrichRun)}
   if(bp)setTimeout(()=>bp.hidden=true,600);
-  enrichRun=null;if(curRoute()==='lib'||curRoute()==='set')render();toast(aiErr?'Claude ile arama durdu: '+errText(aiErr):filled?filled+' kitabın bilgileri/kapağı internetten tamamlandı':'İnternette yeni bilgi ya da kapak bulunamadı');return filled}
+  enrichRun=null;if(['lib','set','shelf'].includes(curRoute()))render();toast(aiErr?'Claude ile arama durdu: '+errText(aiErr):filled?filled+' kitabın bilgileri/kapağı internetten tamamlandı':'İnternette yeni bilgi ya da kapak bulunamadı');return filled}
 /* barkod */
 async function startBarcode(){const cam=$('#cam');
   if(!('BarcodeDetector' in window)){cam.innerHTML='<div style="padding:24px"><p>Bu tarayıcı canlı barkod okumayı desteklemiyor. Barkodun fotoğrafını çekin, Claude okusun.</p><button class="btn pri" id="barShot">'+ic('cam')+'Barkod fotoğrafı</button></div>';
