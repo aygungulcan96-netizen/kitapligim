@@ -215,25 +215,35 @@ async function shrink(file,M=1600,q=.86){const url=URL.createObjectURL(file);try
   const s=Math.min(1,M/Math.max(img.naturalWidth,img.naturalHeight));const c=document.createElement('canvas');c.width=Math.round(img.naturalWidth*s);c.height=Math.round(img.naturalHeight*s);
   c.getContext('2d').drawImage(img,0,0,c.width,c.height);return await new Promise(ok=>c.toBlob(ok,'image/jpeg',q))}finally{URL.revokeObjectURL(url)}}
 const b64=blob=>new Promise(ok=>{const r=new FileReader();r.onload=()=>ok(String(r.result).split(',')[1]);r.readAsDataURL(blob)});
-async function claude(prompt,blobs){const key=setting('key');if(!key)throw{code:'nokey'};
+const S_STR={type:'string'};
+const SCHEMAS={
+ shelf:{type:'object',properties:{kitaplar:{type:'array',items:{type:'object',properties:{baslik:S_STR,yazar:S_STR,yayinevi:S_STR,emin:{type:'string',enum:['yuksek','orta','dusuk']},tahmin:{type:'boolean'}},required:['baslik']}}},required:['kitaplar']},
+ one:{type:'object',properties:Object.fromEntries(['baslik','yazar','orijinal_ad','cevirmen','yayinevi','baski_yili','baski','sayfa','isbn','dil','tur','ozet'].map(k=>[k,S_STR]))},
+ bar:{type:'object',properties:{isbn:S_STR},required:['isbn']}};
+function looseJSON(t){const m=String(t||'').match(/\{[\s\S]*\}/);if(!m)throw{code:'json'};try{return JSON.parse(m[0])}catch(e){
+  const items=[...m[0].matchAll(/"baslik"\s*:\s*"((?:[^"\\]|\\.)*)"(?:[^{}]*?"yazar"\s*:\s*"((?:[^"\\]|\\.)*)")?/g)].map(x=>({baslik:x[1],yazar:x[2]||''}));
+  if(items.length)return {kitaplar:items};throw{code:'json'}}}
+async function claude(prompt,blobs,kind){const key=setting('key');if(!key)throw{code:'nokey'};
   const content=[];for(const bl of blobs)content.push({type:'image',source:{type:'base64',media_type:'image/jpeg',data:await b64(bl)}});content.push({type:'text',text:prompt});
-  const r=await fetch('https://api.anthropic.com/v1/messages',{method:'POST',headers:{'x-api-key':key,'anthropic-version':'2023-06-01','content-type':'application/json','anthropic-dangerous-direct-browser-access':'true'},
-    body:JSON.stringify({model:setting('model')||MODEL_DEFAULT,max_tokens:3000,messages:[{role:'user',content}]})});
+  const body={model:setting('model')||MODEL_DEFAULT,max_tokens:4096,messages:[{role:'user',content}]};
+  if(kind&&SCHEMAS[kind]){body.tools=[{name:'sonuc',description:'Okunan bilgileri bu araçla döndür.',input_schema:SCHEMAS[kind]}];body.tool_choice={type:'tool',name:'sonuc'}}
+  const r=await fetch('https://api.anthropic.com/v1/messages',{method:'POST',headers:{'x-api-key':key,'anthropic-version':'2023-06-01','content-type':'application/json','anthropic-dangerous-direct-browser-access':'true'},body:JSON.stringify(body)});
   const j=await r.json().catch(()=>({}));if(!r.ok)throw{code:r.status===401?'badkey':r.status===429?'rate':'api',message:(j.error&&j.error.message)||('HTTP '+r.status)};
-  const t=(j.content||[]).map(c=>c.text||'').join('');const m=t.match(/\{[\s\S]*\}/);if(!m)throw{code:'json'};return JSON.parse(m[0])}
+  const tu=(j.content||[]).find(c=>c.type==='tool_use');if(tu&&tu.input)return tu.input;
+  return looseJSON((j.content||[]).map(c=>c.text||'').join(''))}
 const errText=e=>e&&e.code==='nokey'?'Önce Ayarlar’dan Claude API anahtarınızı girin.':e&&e.code==='badkey'?'API anahtarı geçersiz görünüyor; Ayarlar’dan kontrol edin.':e&&e.code==='rate'?'Çok sık istek gönderildi; biraz bekleyip tekrar deneyin.':e&&e.code==='json'?'Yanıt okunamadı; tekrar deneyin.':'Bir sorun oldu: '+((e&&e.message)||'bağlantıyı kontrol edin');
 const P_SHELF=`Bu fotoğraf bir ev kitaplığının rafını gösteriyor. Sırtı (veya kapağı) görünen HER kitabı soldan sağa, yukarıdan aşağı sırayla tespit et.
 Her kitap için sırtta yazanı oku: kitap adı, yazar, varsa yayınevi. Kitaplar Türkçe, İngilizce, Fransızca veya başka dillerde olabilir; Türkçe karakterleri (ç, ğ, ı, İ, ö, ş, ü) doğru yaz.
 - Büyük harfle yazılmış başlıkları normal başlık yazımına çevir.
 - Yazar sırtta okunmuyor ama kitabı kesin tanıyorsan yazarı ekle ve "tahmin": true yap.
 - Okuyamadığını uydurma; kısmen okunuyorsa okunanı yaz ve "emin": "dusuk" ver.
-Yalnızca JSON döndür: {"kitaplar":[{"baslik":"","yazar":"","yayinevi":"","emin":"yuksek|orta|dusuk","tahmin":false}]}`;
+Sonucu sonuc aracıyla döndür, şu alanlarla: {"kitaplar":[{"baslik":"","yazar":"","yayinevi":"","emin":"yuksek|orta|dusuk","tahmin":false}]}`;
 const P_ONE=`Bu fotoğrafların hepsi TEK bir kitaba ait: kapak, künye sayfası, arka kapak veya barkod olabilir.
 Fotoğraflarda GÖRDÜĞÜN bilgileri yaz: kitap adı, yazar, orijinal adı (çeviri ise), çevirmen, yayınevi, bu baskının yılı, baskı numarası, sayfa sayısı, ISBN (yalnızca rakam ve X), dil.
 Arka kapakta tanıtım yazısı varsa "ozet" alanına kendi cümlelerinle 2-3 cümle yaz. "tur" kısa olsun (roman, deneme, şiir…).
 Fotoğrafta olmayan bilgiyi UYDURMA; bilmediğin alanı tamamen boş bırak ("") ve alanlara açıklama yazma.
-Yalnızca JSON döndür: {"baslik":"","yazar":"","orijinal_ad":"","cevirmen":"","yayinevi":"","baski_yili":"","baski":"","sayfa":"","isbn":"","dil":"","tur":"","ozet":""}`;
-const P_BAR=`Bu fotoğrafta bir kitabın barkodu veya künyesi var. ISBN numarasını oku. Yalnızca JSON döndür: {"isbn":"rakamlar"} — okunmuyorsa {"isbn":""}.`;
+Sonucu sonuc aracıyla döndür, şu alanlarla: {"baslik":"","yazar":"","orijinal_ad":"","cevirmen":"","yayinevi":"","baski_yili":"","baski":"","sayfa":"","isbn":"","dil":"","tur":"","ozet":""}`;
+const P_BAR=`Bu fotoğrafta bir kitabın barkodu veya künyesi var. ISBN numarasını oku. Sonucu sonuc aracıyla döndür, şu alanlarla: {"isbn":"rakamlar"} — okunmuyorsa {"isbn":""}.`;
 const AI={baslik:'title',yazar:'author',orijinal_ad:'origTitle',cevirmen:'translator',yayinevi:'publisher',baski_yili:'year',baski:'edition',sayfa:'pages',isbn:'isbn',dil:'lang',tur:'genre',ozet:'summary'};
 function fromAI(o){const r={};for(const k in AI){const v=o&&o[k];if(v!=null&&String(v).trim())r[AI[k]]=String(v).trim()}if(r.isbn)r.isbn=cleanIsbn(r.isbn);return r}
 
@@ -332,7 +342,7 @@ $('#fileCover').onchange=e=>{const f=e.target.files[0];e.target.value='';if(!f)r
 $('#fileInfo').onchange=e=>{const fs=[...e.target.files];e.target.value='';if(infoTarget){fillFromPhotos(infoTarget,fs);infoTarget=null;return}oneFiles.info.push(...fs);oneThumbs()};
 async function readOne(){const btn=$('#oneRead');btn.disabled=true;btn.textContent='Okunuyor…';$('#oneMsg').textContent='';
   try{const imgs=[];for(const f of [oneFiles.cover,...oneFiles.info].filter(Boolean).slice(0,5))imgs.push(await shrink(f,1800));
-    const r=fromAI(await claude(P_ONE,imgs));const b=blank();Object.assign(b,r);
+    const r=fromAI(await claude(P_ONE,imgs,'one'));const b=blank();Object.assign(b,r);
     if(oneFiles.cover){await coverPut(b.id,await shrink(oneFiles.cover,900,.85));b.coverLocal=true}
     btn.textContent='İnternetten tamamlanıyor…';await enrich(b);
     oneFiles={cover:null,info:[]};openNew(b);
@@ -344,7 +354,7 @@ $('#fileShelfMany').onchange=e=>{scanShelf([...e.target.files]);e.target.value='
 async function scanShelf(files){
   const shelf=($('#shelfName')&&$('#shelfName').value.trim())||'';setting('lastShelf',shelf);
   for(const f of files){busy++;msg();const th=document.createElement('img');th.src=URL.createObjectURL(f);$('#thumbs')&&$('#thumbs').append(th);
-    try{const v=await claude(P_SHELF,[await shrink(f,1600)]);const have=new Set(books.map(keyOf)),inP=new Set(pending.map(keyOf));
+    try{const v=await claude(P_SHELF,[await shrink(f,1600)],'shelf');const have=new Set(books.map(keyOf)),inP=new Set(pending.map(keyOf));
       for(const x of (v.kitaplar||[])){const p={id:nid(),title:String(x.baslik||'').trim(),author:String(x.yazar||'').trim(),publisher:String(x.yayinevi||'').trim(),shelf,low:x.emin==='dusuk',guess:!!x.tahmin};
         if(!p.title||inP.has(keyOf(p)))continue;inP.add(keyOf(p));p.dup=have.has(keyOf(p));p.sel=!p.dup;pending.push(p)}
       renderReview()}catch(e){$('#scanMsg')&&($('#scanMsg').innerHTML='<span class="err">'+esc(errText(e))+'</span>')}finally{busy--;msg()}}
@@ -379,7 +389,7 @@ async function startBarcode(){const cam=$('#cam');
 let barPhoto=false;
 const oldShelf=$('#fileShelf').onchange;
 $('#fileShelf').onchange=async e=>{if(!barPhoto)return oldShelf(e);barPhoto=false;const f=e.target.files[0];e.target.value='';if(!f)return;
-  $('#barOut').innerHTML='<p>Barkod okunuyor…</p>';try{const v=await claude(P_BAR,[await shrink(f,1400)]);if(v.isbn)lookupIsbn(v.isbn);else $('#barOut').innerHTML='<p class="err">ISBN okunamadı; daha yakından deneyin.</p>'}catch(er){$('#barOut').innerHTML='<p class="err">'+esc(errText(er))+'</p>'}};
+  $('#barOut').innerHTML='<p>Barkod okunuyor…</p>';try{const v=await claude(P_BAR,[await shrink(f,1400)],'bar');if(v.isbn)lookupIsbn(v.isbn);else $('#barOut').innerHTML='<p class="err">ISBN okunamadı; daha yakından deneyin.</p>'}catch(er){$('#barOut').innerHTML='<p class="err">'+esc(errText(er))+'</p>'}};
 async function lookupIsbn(v){const s=cleanIsbn(v),out=$('#barOut');if(!out||!s)return;
   if(!isbnOk(s)){out.innerHTML='<p class="err">Bu ISBN geçerli görünmüyor; rakamları kontrol edin.</p>';return}
   const hit=books.find(b=>b.isbn&&to13(b.isbn)===to13(s));
@@ -434,7 +444,7 @@ async function bookBind(id){const b=books.find(x=>x.id===id);if(!b)return;hydrat
   $('#delBtn').onclick=async()=>{const old=JSON.parse(JSON.stringify(b));const blob=b.coverLocal?await coverGet(id):null;await remove(id);location.hash='#/';
     toast('“'+old.title+'” silindi',async()=>{await save(old);if(blob)await coverPut(old.id,blob);render()})}}
 async function setCover(id,file){const blob=await shrink(file,900,.85);await coverPut(id,blob);urlCache.delete(id);const c=JSON.parse(JSON.stringify(books.find(x=>x.id===id)));c.coverLocal=true;await save(c);toast('Kapak eklendi');render()}
-async function fillFromPhotos(id,files){toast('Künye okunuyor…');try{const imgs=[];for(const f of files.slice(0,5))imgs.push(await shrink(f,1800));const r=fromAI(await claude(P_ONE,imgs));
+async function fillFromPhotos(id,files){toast('Künye okunuyor…');try{const imgs=[];for(const f of files.slice(0,5))imgs.push(await shrink(f,1800));const r=fromAI(await claude(P_ONE,imgs,'one'));
   const c=JSON.parse(JSON.stringify(books.find(x=>x.id===id)));for(const k in r){if(k==='title'&&c.title)continue;c[k]=r[k];c.web=(c.web||[]).filter(x=>x!==k)}await save(c);toast('Künyeden okunan bilgiler yazıldı');render()}catch(e){toast(errText(e))}}
 function openNew(b){const box=$('#sheetBox');
   box.innerHTML=`<div class="sheet" role="dialog" aria-modal="true" aria-label="Yeni kitap"><div><div class="grab"></div>
