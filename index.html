@@ -344,7 +344,7 @@ function nav(cur){return `<nav class="nav" aria-label="Ana menü">
 
 /* ================= KÜTÜPHANE ================= */
 let filt={q:'',f:'all'};
-function spinesHTML(list){const n=list.length;if(!n)return '<span class="emp">boş raf</span>';const MAX=9;
+function spinesHTML(list){const n=list.length;if(!n)return '<span class="emp">boş raf</span>';const MAX=8;
   return list.slice(0,MAX).map((b,i)=>{const s=b.id.length*7+i*37+b.title.length*3,col=colOf(b.id);return `<i class="${i===n-1&&n<MAX&&n>3?'lean':''}" style="background:${col};color:${textOn(col)};height:${80+(s%19)}%;width:${26+(s%7)}px"><span>${esc(b.title)}</span></i>`}).join('')+(n>MAX?`<span class="more">+${n-MAX}</span>`:'')}
 function caseHTML(c){const total=books.filter(b=>b.caseId===c.id&&placed(b)).length;
   return `<section class="bcase ${isLight(c.wood)?'light':''}" style="--wood:${c.wood}" aria-label="${esc(c.name)}">
