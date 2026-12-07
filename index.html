@@ -214,7 +214,7 @@ a{color:var(--wine)}
 @media(min-width:700px){.view{padding-left:24px;padding-right:24px}.hero{margin:-16px -24px 0}}
 </style>
 
-<div id="sheetBox"></div><div id="toastBox"></div><div id="bgProg" hidden><span id="bgTxt"></span><div class="prog"><i id="bgBar"></i></div></div>
+<div id="sheetBox"></div><div id="toastBox"></div><div id="bgProg" hidden><div style="display:flex;justify-content:space-between;align-items:center;gap:10px"><span id="bgTxt"></span><button id="bgStop" style="flex:none;min-height:36px;padding:0 12px;border-radius:18px;border:1px solid var(--line);background:#fff;font-weight:700">Durdur</button></div><div class="prog"><i id="bgBar"></i></div></div>
 <input type="file" id="fileShelf" accept="image/*" capture="environment" hidden>
 <input type="file" id="fileShelfMany" accept="image/*" multiple hidden>
 <input type="file" id="fileCover" accept="image/*" capture="environment" hidden>
@@ -308,8 +308,9 @@ async function googleByTitle(title,author){const q='intitle:'+encodeURIComponent
   const ids=pick.industryIdentifiers||[],i13=(ids.find(x=>x.type==='ISBN_13')||{}).identifier||'';
   const im=pick.imageLinks&&(pick.imageLinks.thumbnail||pick.imageLinks.smallThumbnail);
   return {isbn:i13,publisher:pick.publisher||'',year:(pick.publishedDate||'').slice(0,4),pages:pick.pageCount?String(pick.pageCount):'',coverUrl:im?im.replace('http:','https:').replace('&edge=curl',''):''}}
-function imgOk(url,ms=9000){return new Promise(ok=>{if(!url)return ok(false);const im=new Image();const t=setTimeout(()=>{im.src='';ok(false)},ms);
+function imgOk(url,ms=6000){return new Promise(ok=>{if(!url)return ok(false);const im=new Image();const t=setTimeout(()=>{im.src='';ok(false)},ms);
   im.onload=()=>{clearTimeout(t);ok(im.naturalWidth>=60&&im.naturalHeight>=80&&im.naturalHeight>im.naturalWidth*1.05)};im.onerror=()=>{clearTimeout(t);ok(false)};im.referrerPolicy='no-referrer';im.src=url})}
+let coverModel='claude-haiku-5-5';
 async function claudeCover(b){const key=setting('key');if(!key)throw{code:'nokey'};
   const prompt=`Bir ev kütüphanesi uygulaması için kitap kapağı arıyorum.
 Kitap: "${b.title}"${b.author?' — '+b.author:''}${b.publisher?' — yayınevi: '+b.publisher:''}${b.isbn?' — ISBN: '+b.isbn:''}${b.year?' — '+b.year:''}
@@ -317,8 +318,9 @@ Bu kitabın (mümkünse bu Türkçe baskısının) kapak görselinin DOĞRUDAN g
 Bulduğun ISBN, yayınevi, sayfa sayısı ve baskı yılını da ekle. Emin olmadığın alanı boş bırak, uydurma.
 En sonda başka hiçbir şey yazmadan yalnızca şu JSON'u ver: {"kapak":"","isbn":"","yayinevi":"","sayfa":"","yil":""}`;
   const r=await fetch('https://api.anthropic.com/v1/messages',{method:'POST',headers:{'x-api-key':key,'anthropic-version':'2023-06-01','content-type':'application/json','anthropic-dangerous-direct-browser-access':'true'},
-    body:JSON.stringify({model:setting('model')||MODEL_DEFAULT,max_tokens:2500,tools:[{type:'web_search_20260318',name:'web_search',max_uses:3},{type:'web_fetch_20260318',name:'web_fetch',max_uses:2}],messages:[{role:'user',content:prompt}]})});
-  const j=await r.json().catch(()=>({}));if(!r.ok)throw{code:r.status===401?'badkey':r.status===429?'rate':'api',message:(j.error&&j.error.message)||('HTTP '+r.status)};
+    body:JSON.stringify({model:coverModel,max_tokens:2000,tools:[{type:'web_search_20260318',name:'web_search',max_uses:2},{type:'web_fetch_20260318',name:'web_fetch',max_uses:1}],messages:[{role:'user',content:prompt}]})});
+  const j=await r.json().catch(()=>({}));if(!r.ok&&r.status===400&&coverModel!==(setting('model')||MODEL_DEFAULT)&&/model|tool/i.test((j.error&&j.error.message)||'')){coverModel=setting('model')||MODEL_DEFAULT;return claudeCover(b)}
+  if(!r.ok)throw{code:r.status===401?'badkey':r.status===429?'rate':'api',message:(j.error&&j.error.message)||('HTTP '+r.status)};
   const txt=(j.content||[]).filter(c=>c.type==='text').map(c=>c.text).join('\n');let o={};
   const ms=txt.match(/\{[^{}]*"kapak"[^{}]*\}/g);if(ms){try{o=JSON.parse(ms[ms.length-1])}catch(e){}}
   if(!o.kapak){const u=txt.match(/https?:\/\/[^\s"')\]]+\.(?:jpe?g|png|webp)(?:\?[^\s"')\]]*)?/i);if(u)o.kapak=u[0]}
@@ -640,13 +642,22 @@ async function addPending(){const sel=pending.filter(p=>p.sel&&p.title.trim());i
   const added=[];for(const p of sel){const b=blank();Object.assign(b,{id:p.id,title:p.title.trim(),author:p.author.trim(),publisher:p.publisher});if(p.loc)setLoc(b,p.loc.c,p.loc.s);if(p.low)b.unv=['title'];await save(b);added.push(b)}
   pending=pending.filter(p=>!p.sel);toast(added.length+' kitap eklendi — bilgiler internetten tamamlanıyor');location.hash='#/';enrichMany(added)}
 let enrichRun=null;
-async function enrichMany(list,onProg,useClaude=setting('aiCovers')==='1'){if(enrichRun)return;enrichRun={done:0,total:list.length};let filled=0,aiErr=null;const bp=$('#bgProg');const bpu=()=>{if(!bp)return;bp.hidden=false;$('#bgTxt').textContent='İnternetten bilgi ve kapak aranıyor · '+enrichRun.done+' / '+enrichRun.total;$('#bgBar').style.width=Math.round(enrichRun.done/enrichRun.total*100)+'%'};bpu();
-  for(const b of list){try{const c=books.find(x=>x.id===b.id);if(c){const copy=JSON.parse(JSON.stringify(c));let n=await enrich(copy);
-      if(useClaude&&!aiErr&&!copy.coverUrl&&!copy.coverLocal&&setting('key')){try{const r=await claudeCover(copy);if(r.coverUrl&&!(await imgOk(r.coverUrl)))r.coverUrl='';n+=merge(copy,r)}catch(e){aiErr=e}}
-      if(n){await save(copy);filled++;if(curRoute()==='lib')libList()}}}catch(e){}
-    enrichRun.done++;bpu();onProg&&onProg(enrichRun)}
-  if(bp)setTimeout(()=>bp.hidden=true,600);
-  enrichRun=null;if(['lib','set','shelf'].includes(curRoute()))render();toast(aiErr?'Claude ile arama durdu: '+errText(aiErr):filled?filled+' kitabın bilgileri/kapağı internetten tamamlandı':'İnternette yeni bilgi ya da kapak bulunamadı');return filled}
+async function pool(items,n,fn){let i=0;const run=async()=>{while(i<items.length&&enrichRun&&!enrichRun.stop){const k=i++;await fn(items[k],k)}};await Promise.all(Array.from({length:Math.min(n,items.length)},run))}
+function patchCover(b){document.querySelectorAll(`[data-cv="${b.id}"]`).forEach(el=>{if(b.coverUrl&&!b.coverLocal&&!el.querySelector('img')){const im=document.createElement('img');im.src=b.coverUrl;im.alt='';im.onerror=()=>im.remove();el.prepend(im)}})}
+async function enrichMany(list,onProg,useClaude=setting('aiCovers')==='1'){if(enrichRun){toast('Arama zaten sürüyor');return}
+  enrichRun={done:0,total:list.length,phase:1,stop:false};let filled=0,aiErr=null;const bp=$('#bgProg');
+  const bpu=()=>{if(!bp||!enrichRun)return;bp.hidden=false;$('#bgTxt').textContent=(enrichRun.phase===1?'Kitap bilgileri ve kapaklar aranıyor':'Claude kalan kapakları arıyor')+' · '+enrichRun.done+' / '+enrichRun.total;$('#bgBar').style.width=Math.round(enrichRun.done/Math.max(1,enrichRun.total)*100)+'%'};bpu();
+  const one=async(b,claude)=>{try{const c=books.find(x=>x.id===b.id);if(!c)return;const copy=JSON.parse(JSON.stringify(c));let n=0;
+      if(!claude)n=await enrich(copy);
+      else if(!aiErr&&!copy.coverUrl&&!copy.coverLocal){try{const r=await claudeCover(copy);if(r.coverUrl&&!(await imgOk(r.coverUrl)))r.coverUrl='';n+=merge(copy,r)}catch(e){if(e&&(e.code==='badkey'||e.code==='nokey'||/not enabled|disabled/i.test(e.message||'')))aiErr=e;else if(e&&e.code==='rate')await new Promise(r=>setTimeout(r,4000))}}
+      if(n){await save(copy);filled++;patchCover(copy)}}catch(e){}
+    if(enrichRun){enrichRun.done++;bpu();onProg&&onProg(enrichRun)}};
+  await pool(list,6,b=>one(b,false));
+  if(useClaude&&setting('key')&&enrichRun&&!enrichRun.stop){const rest=list.map(b=>books.find(x=>x.id===b.id)).filter(b=>b&&!b.coverUrl&&!b.coverLocal);
+    if(rest.length){enrichRun.phase=2;enrichRun.done=0;enrichRun.total=rest.length;bpu();await pool(rest,3,b=>one(b,true))}}
+  const stopped=enrichRun&&enrichRun.stop;if(bp)setTimeout(()=>bp.hidden=true,600);
+  enrichRun=null;if(['lib','set','shelf'].includes(curRoute()))render();
+  toast(aiErr?'Claude ile arama yapılamadı: '+errText(aiErr):(stopped?'Arama durduruldu. ':'')+(filled?filled+' kitabın bilgileri/kapağı tamamlandı':'İnternette yeni bilgi ya da kapak bulunamadı'));return filled}
 /* barkod */
 async function startBarcode(){const cam=$('#cam');
   if(!('BarcodeDetector' in window)){cam.innerHTML='<div style="padding:24px"><p>Bu tarayıcı canlı barkod okumayı desteklemiyor. Barkodun fotoğrafını çekin, Claude okusun.</p><button class="btn pri" id="barShot">'+ic('cam')+'Barkod fotoğrafı</button></div>';
@@ -807,6 +818,7 @@ window.addEventListener('hashchange',()=>{if(curRoute()!=='book')editMode=false;
   if(navigator.storage&&navigator.storage.persist)navigator.storage.persist().catch(()=>{});
   if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').catch(()=>{});
 })();
+document.getElementById('bgStop').onclick=()=>{if(enrichRun){enrichRun.stop=true;$('#bgTxt').textContent='Durduruluyor…'}};
 window.__kt={get books(){return books},save,enrich,render};
 }
 </script>
