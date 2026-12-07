@@ -468,6 +468,7 @@ function shelfView(cid,sid){
     <div><p class="mute" style="margin:0;font-size:14px">${un?'Rafsız kitaplar':esc(c.name)}</p><h1 style="font-size:28px">${un?'Yerleştir':esc(s.name)}</h1></div></div>
     ${un?'':`<button class="btn sm" data-editcase="${c.id}">Düzenle</button>`}</div>
    ${un?'':`<nav class="tabs2" aria-label="Raflar">${c.shelves.map(x=>`<a href="#/raf/${c.id}/${x.id}" ${x.id===s.id?'aria-current="page"':''}>${esc(x.name)} · ${onShelf(c.id,x.id).length}</a>`).join('')}</nav>`}
+   ${list.length>1?`<label class="search" style="margin:14px 0 4px">${ic('search',20)}<input id="sq" type="search" placeholder="Bu rafta ara: başlık ya da yazar" aria-label="Rafta ara" autocomplete="off"></label><p class="mute" id="sqNone" style="display:none;text-align:center;margin:18px 0">Eşleşen kitap yok.</p>`:''}
    ${list.length?`<div class="stage ${isLight(wood)?'light':''}" style="--wood:${wood}"><div class="cf" id="cf" data-key="${un?'yersiz':c.id+'/'+s.id}">${list.map(b=>`<button class="cfi" data-id="${b.id}" aria-label="${esc(b.title)}">${coverHTML(b)}</button>`).join('')}</div>
      <div class="cfnav"><button id="cfPrev" aria-label="Önceki">${ic('back')}</button><span id="cfCount"></span><button id="cfNext" aria-label="Sonraki">${ic('back').replace('M15 5l-7 7 7 7','M9 5l7 7-7 7')}</button></div><div style="height:16px"></div></div>
      <div class="cfinfo" id="cfInfo"></div>`:
@@ -487,21 +488,27 @@ function shelfBind(cid,sid){
   const mb=$('#multiBtn');if(mb)mb.onclick=()=>{const un=cid==='yersiz';const list=un?books.filter(b=>!placed(b)):onShelf(c.id,s.id);
     multiPick(list,{title:un?'Rafa koyulacakları seçin':s.name+' — taşınacakları seçin',hint:'Kitaplara dokunun ya da “Tümünü seç”e basın.',action:n=>n?n+' kitap seçildi — raf seç':'Kitap seçin',
       onDone:ids=>pickPlace(null,(nc,ns)=>moveMany(ids,nc,ns),{title:ids.length+' kitap nereye?',allowNone:!un})})};
-  const cf=$('#cf');if(!cf)return;const items=[...cf.querySelectorAll('.cfi')];let cur=-1,raf=0;
-  const show=i=>{const b=books.find(x=>x.id===items[i].dataset.id);if(!b)return;cfPos[cf.dataset.key]=i;$('#cfCount').textContent=(i+1)+' / '+items.length;
+  const cf=$('#cf');if(!cf)return;const all=[...cf.querySelectorAll('.cfi')];let items=all,cur=-1,raf=0;
+  const hay=new Map(all.map(it=>{const b=books.find(x=>x.id===it.dataset.id)||{};return[it,norm([b.title,b.author,b.isbn,b.publisher].filter(Boolean).join(' '))]}));
+  const show=i=>{const b=books.find(x=>x.id===items[i].dataset.id);if(!b)return;if(items===all)cfPos[cf.dataset.key]=i;$('#cfCount').textContent=(i+1)+' / '+items.length;
     const info=$('#cfInfo');const un=cid==='yersiz';
     info.innerHTML=`<h2>${esc(b.title)}</h2><p>${esc([b.author,b.year||b.firstYear].filter(Boolean).join(' · '))}</p>
      <div style="display:flex;gap:6px;justify-content:center;margin-top:8px;flex-wrap:wrap">${b.read?'<span class="tag" style="color:var(--wine);border-color:#E6B9BE">Okundu</span>':''}${b.loan?`<span class="tag warn">${esc(b.loan.to)}’de</span>`:''}${b.genre?`<span class="tag">${esc(b.genre)}</span>`:''}</div>
      <div class="acts" style="margin-top:14px"><a class="btn sm" href="#/kitap/${b.id}">Fişi aç</a><button class="btn ${un?'pri':''} sm" id="cfMove">${un?'Rafına koy':'Başka rafa taşı'}</button></div>`;
     $('#cfMove').onclick=()=>pickPlace({c:b.caseId,s:b.shelfId},async(nc,ns)=>{const cp=JSON.parse(JSON.stringify(b));setLoc(cp,nc,ns);await save(cp);toast('“'+b.title+'” → '+(cp.shelf||'rafsız'));render()},{title:'“'+b.title+'” nereye?'})};
-  const upd=()=>{raf=0;const r=cf.getBoundingClientRect(),mid=r.left+r.width/2;let best=0,bd=1e9;
+  const upd=()=>{raf=0;if(!items.length)return;const r=cf.getBoundingClientRect(),mid=r.left+r.width/2;let best=0,bd=1e9;
     items.forEach((it,i)=>{const ir=it.getBoundingClientRect(),cx=ir.left+ir.width/2,o=(cx-mid)/(ir.width*.75),a=Math.max(-1,Math.min(1,o)),ao=Math.min(Math.abs(o),3);
       it.style.transform=`translateZ(${-ao*110}px) rotateY(${-a*58}deg)`;it.style.zIndex=String(200-Math.round(ao*20));
       if(Math.abs(cx-mid)<bd){bd=Math.abs(cx-mid);best=i}});
     if(best!==cur){cur=best;show(best)}};
   cf.addEventListener('scroll',()=>{if(!raf)raf=requestAnimationFrame(upd)},{passive:true});
   const go=i=>{i=Math.max(0,Math.min(items.length-1,i));const it=items[i];cf.scrollTo({left:it.offsetLeft-(cf.clientWidth-it.offsetWidth)/2,behavior:'smooth'})};
-  items.forEach((it,i)=>it.onclick=()=>{if(i===cur)location.hash='#/kitap/'+it.dataset.id;else go(i)});
+  all.forEach(it=>it.onclick=()=>{const i=items.indexOf(it);if(i<0)return;if(i===cur)location.hash='#/kitap/'+it.dataset.id;else go(i)});
+  const sq=$('#sq');if(sq)sq.oninput=()=>{const w=norm(sq.value).split(' ').filter(Boolean);
+    items=w.length?all.filter(it=>w.every(x=>hay.get(it).includes(x))):all;
+    all.forEach(it=>it.style.display=items.includes(it)?'':'none');
+    const none=!items.length;$('#sqNone').style.display=none?'':'none';cf.closest('.stage').style.display=none?'none':'';$('#cfInfo').style.display=none?'none':'';
+    if(none)return;cur=-1;cf.scrollLeft=items[0].offsetLeft-(cf.clientWidth-items[0].offsetWidth)/2;upd()};
   $('#cfPrev').onclick=()=>go(cur-1);$('#cfNext').onclick=()=>go(cur+1);
   const start=Math.min(cfPos[cf.dataset.key]||0,items.length-1);const it0=items[start];cf.scrollLeft=it0.offsetLeft-(cf.clientWidth-it0.offsetWidth)/2;upd()}
 
