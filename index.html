@@ -224,9 +224,9 @@ function looseJSON(t){const m=String(t||'').match(/\{[\s\S]*\}/);if(!m)throw{cod
   const items=[...m[0].matchAll(/"baslik"\s*:\s*"((?:[^"\\]|\\.)*)"(?:[^{}]*?"yazar"\s*:\s*"((?:[^"\\]|\\.)*)")?/g)].map(x=>({baslik:x[1],yazar:x[2]||''}));
   if(items.length)return {kitaplar:items};throw{code:'json'}}}
 async function claude(prompt,blobs,kind){const key=setting('key');if(!key)throw{code:'nokey'};
-  const content=[];for(const bl of blobs)content.push({type:'image',source:{type:'base64',media_type:'image/jpeg',data:await b64(bl)}});content.push({type:'text',text:prompt});
+  const content=[];for(const bl of blobs)content.push({type:'image',source:{type:'base64',media_type:'image/jpeg',data:await b64(bl)}});content.push({type:'text',text:prompt+(kind?'\n\nYanıtını yalnızca sonuc aracını bir kez çağırarak ver; başka metin yazma.':'')});
   const body={model:setting('model')||MODEL_DEFAULT,max_tokens:4096,messages:[{role:'user',content}]};
-  if(kind&&SCHEMAS[kind]){body.tools=[{name:'sonuc',description:'Okunan bilgileri bu araçla döndür.',input_schema:SCHEMAS[kind]}];body.tool_choice={type:'tool',name:'sonuc'}}
+  if(kind&&SCHEMAS[kind]){body.tools=[{name:'sonuc',description:'Okunan bilgileri bu araçla döndür.',input_schema:SCHEMAS[kind]}];body.tool_choice={type:'auto'}}
   const r=await fetch('https://api.anthropic.com/v1/messages',{method:'POST',headers:{'x-api-key':key,'anthropic-version':'2023-06-01','content-type':'application/json','anthropic-dangerous-direct-browser-access':'true'},body:JSON.stringify(body)});
   const j=await r.json().catch(()=>({}));if(!r.ok)throw{code:r.status===401?'badkey':r.status===429?'rate':'api',message:(j.error&&j.error.message)||('HTTP '+r.status)};
   const tu=(j.content||[]).find(c=>c.type==='tool_use');if(tu&&tu.input)return tu.input;
