@@ -380,7 +380,7 @@ async function claude(prompt,blobs,kind){const key=setting('key');if(!key)throw{
   const j=await r.json().catch(()=>({}));if(!r.ok)throw{code:r.status===401?'badkey':r.status===429?'rate':'api',message:(j.error&&j.error.message)||('HTTP '+r.status)};
   const tu=(j.content||[]).find(c=>c.type==='tool_use');if(tu&&tu.input)return tu.input;
   return looseJSON((j.content||[]).map(c=>c.text||'').join(''))}
-const errText=e=>e&&e.code==='nokey'?'Önce Ayarlar’dan Claude API anahtarınızı girin.':e&&e.code==='badkey'?'API anahtarı geçersiz görünüyor; Ayarlar’dan kontrol edin.':e&&e.code==='rate'?'Çok sık istek gönderildi; biraz bekleyip tekrar deneyin.':e&&e.code==='json'?'Yanıt okunamadı; tekrar deneyin.':'Bir sorun oldu: '+((e&&e.message)||'bağlantıyı kontrol edin');
+const errText=e=>e&&/credit balance|billing|purchase credits/i.test(e.message||'')?'Claude API hesabınızda kredi bitmiş. console.anthropic.com → Plans & Billing’den kredi yükleyin, sonra tekrar deneyin.':e&&e.code==='nokey'?'Önce Ayarlar’dan Claude API anahtarınızı girin.':e&&e.code==='badkey'?'API anahtarı geçersiz görünüyor; Ayarlar’dan kontrol edin.':e&&e.code==='rate'?'Çok sık istek gönderildi; biraz bekleyip tekrar deneyin.':e&&e.code==='json'?'Yanıt okunamadı; tekrar deneyin.':'Bir sorun oldu: '+((e&&e.message)||'bağlantıyı kontrol edin');
 const P_SHELF=`Bu fotoğraf bir ev kitaplığının rafını gösteriyor. Sırtı (veya kapağı) görünen HER kitabı soldan sağa, yukarıdan aşağı sırayla tespit et.
 Her kitap için sırtta yazanı oku: kitap adı, yazar, varsa yayınevi. Kitaplar Türkçe, İngilizce, Fransızca veya başka dillerde olabilir; Türkçe karakterleri (ç, ğ, ı, İ, ö, ş, ü) doğru yaz.
 - Büyük harfle yazılmış başlıkları normal başlık yazımına çevir.
