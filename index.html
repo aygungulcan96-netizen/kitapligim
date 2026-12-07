@@ -117,6 +117,55 @@ a{color:var(--wine)}
 .loan .cvw{width:54px;flex:none}
 .loan.late{background:var(--redbg);border-color:var(--wine)}
 .bar{height:6px;border-radius:3px;background:#EDE5DE;margin-top:6px;overflow:hidden}.bar i{display:block;height:100%;background:var(--wine)}
+/* kitaplıklar */
+.bcase{--wood:#5E3E28;background:var(--wood);border-radius:18px;padding:8px 10px 12px;color:#FFF8EF;box-shadow:0 14px 28px -16px rgba(60,30,20,.6),inset 0 0 0 1px rgba(255,255,255,.06);margin-top:14px}
+.bcase.light{color:var(--ink)}
+.bc-top{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:4px 4px 2px}
+.bc-top b{font:400 22px/1.1 var(--serif)}.bc-top span{font-size:13px;opacity:.8}
+.bc-ed{min-width:44px;height:40px;border-radius:20px;border:1px solid rgba(255,255,255,.3);background:rgba(0,0,0,.15);color:inherit;font-weight:700;font-size:14px;padding:0 12px}
+.bcase.light .bc-ed{border-color:rgba(0,0,0,.2);background:rgba(255,255,255,.4)}
+.plank{display:block;text-decoration:none;color:inherit;margin-top:8px;position:relative;border-radius:8px 8px 3px 3px;background:rgba(0,0,0,.30);box-shadow:inset 0 6px 10px rgba(0,0,0,.25)}
+.bcase.light .plank{background:rgba(60,40,20,.12)}
+.plank::after{content:"";position:absolute;left:-4px;right:-4px;bottom:-7px;height:8px;border-radius:2px;background:var(--wood);filter:brightness(1.25);box-shadow:0 3px 4px rgba(0,0,0,.3)}
+.spines{height:70px;display:flex;align-items:flex-end;gap:2px;padding:8px 10px 0;overflow:hidden}
+.spines i{display:block;flex:none;border-radius:2px 2px 0 0;box-shadow:inset -2px 0 0 rgba(0,0,0,.2),inset 1px 0 0 rgba(255,255,255,.15)}
+.spines i.lean{transform:rotate(8deg);transform-origin:bottom left;margin-left:4px}
+.spines .emp{font-size:13px;opacity:.7;align-self:center;margin:0 auto}
+.pl{position:absolute;left:10px;top:-2px;transform:translateY(-50%);font-size:12px;font-weight:700;background:rgba(0,0,0,.55);color:#fff;padding:1px 9px;border-radius:9px;display:none}
+.plank:focus-visible .pl,.plank:hover .pl{display:block}
+.plab{display:flex;justify-content:space-between;font-size:13px;font-weight:600;opacity:.85;padding:10px 4px 0}
+.addcase{width:100%;margin-top:14px;border-style:dashed}
+.unplaced{display:flex;align-items:center;gap:12px;padding:12px 14px;margin-top:14px;text-decoration:none;color:inherit}
+/* plak dizisi (coverflow) */
+.stage{margin:12px -18px 0;padding:18px 0 8px;background:var(--wood,#2B2422);position:relative;overflow:hidden}
+.stage::after{content:"";position:absolute;left:0;right:0;bottom:44px;height:10px;background:var(--wood);filter:brightness(1.3);box-shadow:0 4px 8px rgba(0,0,0,.35)}
+.cf{display:flex;overflow-x:auto;overflow-y:visible;scroll-snap-type:x mandatory;perspective:900px;padding:20px calc(50% - 80px) 70px;scrollbar-width:none;-webkit-overflow-scrolling:touch}
+.cf::-webkit-scrollbar{display:none}
+.cfi{all:unset;flex:none;width:160px;margin:0 -30px;scroll-snap-align:center;transform-style:preserve-3d;transition:transform .08s linear;cursor:pointer;position:relative}
+.cfi:first-child{margin-left:0}.cfi:last-child{margin-right:0}
+.cfi .cv{box-shadow:0 18px 30px -12px rgba(0,0,0,.7);-webkit-box-reflect:below 4px linear-gradient(transparent 72%,rgba(255,255,255,.22))}
+.cfi:focus-visible{outline:3px solid #F0C76A;outline-offset:4px;border-radius:6px}
+.cfnav{display:flex;justify-content:center;gap:14px;align-items:center;margin-top:-30px;position:relative;z-index:2}
+.cfnav button{width:46px;height:46px;border-radius:23px;border:0;background:rgba(255,255,255,.9);color:var(--ink);display:flex;align-items:center;justify-content:center;box-shadow:0 4px 12px rgba(0,0,0,.25)}
+.cfnav span{color:#fff;font-weight:700;font-size:14px;min-width:64px;text-align:center;text-shadow:0 1px 3px rgba(0,0,0,.5)}
+.cfinfo{text-align:center;padding:16px 4px 0;min-height:120px}
+.cfinfo h2{font-size:26px}.cfinfo p{margin:4px 0 0;color:var(--ink2)}
+.tabs2{display:flex;gap:8px;overflow-x:auto;margin:12px -18px 0;padding:0 18px 4px;scrollbar-width:none}
+.tabs2 a{flex:none;height:40px;padding:0 16px;border-radius:20px;border:1px solid var(--line);display:flex;align-items:center;font-weight:600;font-size:15px;color:var(--ink2);text-decoration:none;background:#fff}
+.tabs2 a[aria-current=page]{background:var(--ink);border-color:var(--ink);color:#fff}
+/* yer seçici */
+.pk-case{margin-top:14px;border-radius:16px;padding:10px;background:var(--wood);color:#FFF8EF}
+.pk-case.light{color:var(--ink)}
+.pk-case h3{font:400 19px var(--serif);margin:2px 4px 8px}
+.pk-sh{display:flex;justify-content:space-between;align-items:center;width:100%;min-height:52px;margin-top:6px;padding:0 14px;border-radius:10px;border:2px solid transparent;background:rgba(0,0,0,.28);color:inherit;font-weight:700;font-size:16px}
+.pk-case.light .pk-sh{background:rgba(60,40,20,.12)}
+.pk-sh span{font-weight:600;font-size:14px;opacity:.8}
+.pk-sh[aria-pressed=true]{border-color:#F0C76A;background:rgba(240,199,106,.25)}
+.woods{display:flex;gap:10px;flex-wrap:wrap}.woods button{width:52px;height:52px;border-radius:14px;border:3px solid transparent;box-shadow:inset 0 0 0 1px rgba(0,0,0,.15)}
+.woods button[aria-pressed=true]{border-color:var(--teal)}
+.shrow{display:flex;gap:8px;margin-top:8px}.shrow input{flex:1}
+.locbtn{display:flex;align-items:center;justify-content:space-between;gap:10px;width:100%;min-height:56px;padding:0 16px;border-radius:16px;border:1.5px solid var(--line);background:#fff;font-size:16px;text-align:left;margin-top:14px}
+.locbtn b{font-weight:700}.locbtn small{display:block;font-size:13px;color:var(--mute)}
 /* diyalog + toast */
 .sheet{position:fixed;inset:0;background:rgba(34,26,24,.4);z-index:40;display:flex;align-items:flex-end;justify-content:center}
 .sheet>div{background:var(--bg);width:100%;max-width:560px;border-radius:26px 26px 0 0;padding:12px 18px calc(22px + var(--safe-b));max-height:92vh;overflow:auto}
@@ -179,12 +228,30 @@ const urlCache=new Map();
 async function coverSrc(b){if(b.coverLocal){if(urlCache.has(b.id))return urlCache.get(b.id);const bl=await coverGet(b.id);if(bl){const u=URL.createObjectURL(bl);urlCache.set(b.id,u);return u}}return b.coverUrl||''}
 
 let books=[];
-const FIELDS=[['title','Başlık'],['author','Yazar'],['origTitle','Orijinal adı'],['translator','Çevirmen'],['publisher','Yayınevi'],['year','Baskı yılı'],['edition','Baskı'],['pages','Sayfa'],['isbn','ISBN'],['lang','Dil'],['firstYear','İlk yayın yılı'],['genre','Tür'],['shelf','Raf'],['summary','Özet',1]];
+const FIELDS=[['title','Başlık'],['author','Yazar'],['origTitle','Orijinal adı'],['translator','Çevirmen'],['publisher','Yayınevi'],['year','Baskı yılı'],['edition','Baskı'],['pages','Sayfa'],['isbn','ISBN'],['lang','Dil'],['firstYear','İlk yayın yılı'],['genre','Tür'],['summary','Özet',1]];
 const KEYS=FIELDS.map(f=>f[0]);
-function blank(){const b={id:nid(),added:today(),read:false,note:'',loan:null,loans:[],web:[],unv:[],coverUrl:'',coverLocal:false};KEYS.forEach(k=>b[k]='');return b}
+function blank(){const b={id:nid(),added:today(),read:false,note:'',loan:null,loans:[],web:[],unv:[],coverUrl:'',coverLocal:false,shelf:'',caseId:'',shelfId:''};KEYS.forEach(k=>b[k]='');return b}
 async function save(b){b.web=(b.web||[]).filter(k=>b[k]);b.unv=(b.unv||[]).filter(k=>b[k]);const i=books.findIndex(x=>x.id===b.id);if(i>-1)books[i]=b;else books.push(b);await dbPut(b)}
 async function remove(id){books=books.filter(b=>b.id!==id);await dbDel(id);await coverDel(id).catch(()=>{});urlCache.delete(id)}
 const setting=(k,v)=>{try{if(v===undefined)return localStorage.getItem('kt-'+k)||'';localStorage.setItem('kt-'+k,v)}catch(e){return ''}};
+/* kitaplıklar ve raflar */
+let places=[];
+const WOODS=[['Ceviz','#5E3E28'],['Meşe','#9A6B3E'],['Antrasit','#2E2826'],['Bordo','#6B1F2A'],['Lacivert','#1F3348'],['Beyaz','#E9E1D6']];
+const isLight=w=>w==='#E9E1D6';
+function savePlaces(){setting('places',JSON.stringify(places))}
+const caseOf=id=>places.find(p=>p.id===id);
+function locName(caseId,shelfId){const c=caseOf(caseId);if(!c)return '';const s=c.shelves.find(x=>x.id===shelfId);return c.name+(s?' · '+s.name:'')}
+function setLoc(b,caseId,shelfId){b.caseId=caseId||'';b.shelfId=shelfId||'';b.shelf=locName(b.caseId,b.shelfId)}
+const placed=b=>{const c=caseOf(b.caseId);return !!(c&&c.shelves.some(s=>s.id===b.shelfId))};
+const onShelf=(cid,sid)=>books.filter(b=>b.caseId===cid&&b.shelfId===sid);
+function newShelves(n){return Array.from({length:n},(_,i)=>({id:nid(),name:(i+1)+'. raf'}))}
+async function initPlaces(){try{places=JSON.parse(setting('places')||'[]')||[]}catch(e){places=[]}
+  if(places.length)return;
+  const names=[...new Set(books.map(b=>(b.shelf||'').trim()).filter(Boolean))].slice(0,12);
+  const c={id:nid(),name:'Salon',wood:'#5E3E28',shelves:names.length?names.map(n=>({id:nid(),name:n})):newShelves(4)};
+  places=[c];savePlaces();
+  for(const b of books){const s=c.shelves.find(x=>x.name===(b.shelf||'').trim());if(s){setLoc(b,c.id,s.id);await dbPut(b)}}}
+function lastLoc(){try{const l=JSON.parse(setting('lastLoc')||'null');if(l&&caseOf(l.c)&&caseOf(l.c).shelves.some(s=>s.id===l.s))return l}catch(e){}return null}
 
 /* ================= internet: kitap bilgisi ================= */
 async function getJSON(u,ms=12000){const c=new AbortController();const t=setTimeout(()=>c.abort(),ms);try{const r=await fetch(u,{signal:c.signal});if(!r.ok)throw new Error('HTTP '+r.status);return await r.json()}finally{clearTimeout(t)}}
@@ -263,11 +330,17 @@ function nav(cur){return `<nav class="nav" aria-label="Ana menü">
   <a href="#/ayarlar" ${cur==='set'?'aria-current="page"':''}>${ic('gear')}Ayarlar</a></nav>`}
 
 /* ================= KÜTÜPHANE ================= */
-let filt={q:'',f:'all',shelf:''};
+let filt={q:'',f:'all'};
+function spinesHTML(list){const n=list.length;if(!n)return '<span class="emp">boş raf</span>';
+  return list.slice(0,26).map((b,i)=>{const s=b.id.length*7+i*37;return `<i class="${i===n-1&&n<26&&n>3?'lean':''}" style="background:${colOf(b.id)};height:${68+(s%30)}%;width:${8+((i*13+s)%8)}px"></i>`}).join('')+(n>26?`<span class="emp" style="margin:0 0 0 6px;flex:none">+${n-26}</span>`:'')}
+function caseHTML(c){const total=books.filter(b=>b.caseId===c.id&&placed(b)).length;
+  return `<section class="bcase ${isLight(c.wood)?'light':''}" style="--wood:${c.wood}" aria-label="${esc(c.name)}">
+   <div class="bc-top"><div><b>${esc(c.name)}</b> <span>· ${total} kitap</span></div><button class="bc-ed" data-editcase="${c.id}">Düzenle</button></div>
+   ${c.shelves.map(s=>{const l=onShelf(c.id,s.id);return `<div class="plab"><span>${esc(s.name)}</span><span>${l.length}</span></div><a class="plank" href="#/raf/${c.id}/${s.id}" aria-label="${esc(s.name)}, ${l.length} kitap"><div class="spines">${spinesHTML(l)}</div></a>`}).join('')}
+  </section>`}
 function libView(){
   const n=books.length,read=books.filter(b=>b.read).length,late=books.filter(b=>b.loan&&b.loan.due&&days(b.loan.due)>0).length,loaned=books.filter(b=>b.loan).length;
-  const shelves=[...new Set(books.map(b=>b.shelf).filter(Boolean))].sort((a,b)=>a.localeCompare(b,'tr'));
-  const last=[...books].sort((a,b)=>(b.added||'').localeCompare(a.added||''))[0];
+  const un=books.filter(b=>!placed(b));const browsing=!filt.q&&filt.f==='all';
   const h=new Date().getHours(),greet=h<12?'Günaydın':h<18?'İyi günler':'İyi akşamlar';
   return `<div class="view wrap">
   <div class="hd"><div><p class="mute" style="margin:0;font-size:14px">${greet}</p><h1 style="font-size:36px">Kitaplığım</h1></div></div>
@@ -275,20 +348,18 @@ function libView(){
    <div class="stat ${late?'r':''}"><b>${late||loaned}</b><span>${late?'gecikmiş':'ödünçte'}</span></div></div>
   <label class="search">${ic('search',20)}<input id="q" type="search" placeholder="Başlık, yazar, ISBN ya da not" value="${esc(filt.q)}" aria-label="Ara"></label>
   <div class="chips" role="group" aria-label="Süz">
-   ${[['all','Tümü'],['unread','Okunmadı'],['read','Okundu'],['loan','Ödünçte'],['bare','Bilgisi eksik']].map(([k,l])=>`<button class="chip" data-f="${k}" aria-pressed="${filt.f===k&&!filt.shelf}">${l}</button>`).join('')}
-   ${shelves.map(s=>`<button class="chip" data-shelf="${esc(s)}" aria-pressed="${filt.shelf===s}">${esc(s)}</button>`).join('')}
+   ${[['all','Tümü'],['unread','Okunmadı'],['read','Okundu'],['loan','Ödünçte'],['bare','Bilgisi eksik']].map(([k,l])=>`<button class="chip" data-f="${k}" aria-pressed="${filt.f===k}">${l}</button>`).join('')}
   </div>
   ${!n?`<div class="empty" style="margin-top:22px"><h2 style="font-size:24px;color:var(--ink)">Kitaplığınız boş</h2><p>Rafınızın fotoğrafını çekin ya da bir kitabın barkodunu okutun.</p>
-     <div class="acts"><a class="btn pri" href="#/tara">${ic('scan')}Taramaya başla</a><a class="btn" href="#/ayarlar">Yedekten yükle</a></div></div>`:
-   `${last&&!filt.q&&filt.f==='all'&&!filt.shelf?`<div class="sec"><h2>Son eklenen</h2></div>
-    <a class="card feat" href="#/kitap/${last.id}"><div style="width:78px;flex:none">${coverHTML(last)}</div>
-     <div style="display:flex;flex-direction:column;gap:3px"><span style="font:400 21px/1.1 var(--serif)">${esc(last.title)}</span><span class="mute" style="font-size:14px">${esc([last.author,last.publisher,last.year].filter(Boolean).join(' · '))}</span>
-     ${last.summary?`<span style="font-size:14px;color:var(--ink2);display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden">${esc(last.summary)}</span>`:''}</div></a>`:''}
-   <div class="sec"><h2>Raftakiler</h2><span class="mute" id="cnt" style="font-size:14px"></span></div><div class="grid" id="grid"></div>`}
+     <div class="acts"><a class="btn pri" href="#/tara">${ic('scan')}Taramaya başla</a><a class="btn" href="#/ayarlar">Yedekten yükle</a></div></div>`:''}
+  ${browsing?`<div id="cases">${places.map(caseHTML).join('')}</div>
+   ${un.length?`<a class="card unplaced" href="#/raf/yersiz">${un.slice(0,3).map(b=>`<div style="width:34px;flex:none">${coverHTML(b)}</div>`).join('')}<div style="flex:1"><b>${un.length} kitap rafa yerleştirilmemiş</b><div class="mute" style="font-size:14px">Dokunun, tek tek kaydırıp rafına koyun</div></div>${ic('back',20).replace('M15 5l-7 7 7 7','M9 5l7 7-7 7')}</a>`:''}
+   <button class="btn addcase" id="addCase">${ic('plus',20)}Yeni kitaplık</button>`:''}
+  ${n?`<div class="sec"><h2>${browsing?'Tüm kitaplar':'Sonuçlar'}</h2><span class="mute" id="cnt" style="font-size:14px"></span></div><div class="grid" id="grid"></div>`:''}
   </div>${nav('lib')}`}
 function libList(){
   const q=norm(filt.q);
-  let r=books.filter(b=>(!filt.shelf||b.shelf===filt.shelf)&&(!q||norm([b.title,b.author,b.publisher,b.translator,b.origTitle,b.genre,b.note,b.isbn,b.loan&&b.loan.to].join(' ')).includes(q))
+  let r=books.filter(b=>(!q||norm([b.title,b.author,b.publisher,b.translator,b.origTitle,b.genre,b.note,b.isbn,b.shelf,b.loan&&b.loan.to].join(' ')).includes(q))
     &&(filt.f==='all'||(filt.f==='read'&&b.read)||(filt.f==='unread'&&!b.read)||(filt.f==='loan'&&b.loan)||(filt.f==='bare'&&(!b.isbn||(!b.coverUrl&&!b.coverLocal)))));
   r.sort((a,b)=>(b.added||'').localeCompare(a.added||'')||a.title.localeCompare(b.title,'tr'));
   const g=$('#grid');if(!g)return;$('#cnt').textContent=r.length===books.length?r.length+' kitap':r.length+' / '+books.length;
@@ -296,10 +367,93 @@ function libList(){
   hydrateCovers(g)}
 function libBind(){
   libList();hydrateCovers();
-  const q=$('#q');if(q)q.oninput=()=>{filt.q=q.value;libList()};
-  document.querySelectorAll('[data-f]').forEach(b=>b.onclick=()=>{filt.f=b.dataset.f;filt.shelf='';render()});
-  document.querySelectorAll('[data-shelf]').forEach(b=>b.onclick=()=>{filt.shelf=filt.shelf===b.dataset.shelf?'':b.dataset.shelf;filt.f='all';render()});
+  const q=$('#q');if(q)q.oninput=()=>{const was=!!filt.q;filt.q=q.value;if(was!==!!filt.q){const pos=q.selectionStart;render();const nq=$('#q');nq.focus();nq.setSelectionRange(pos,pos)}else libList()};
+  document.querySelectorAll('[data-f]').forEach(b=>b.onclick=()=>{filt.f=b.dataset.f;render()});
+  document.querySelectorAll('[data-editcase]').forEach(b=>b.onclick=()=>caseEditor(caseOf(b.dataset.editcase)));
+  const ac=$('#addCase');if(ac)ac.onclick=()=>caseEditor(null);
 }
+
+/* ================= RAF: plak dizisi ================= */
+const cfPos={};
+function shelfView(cid,sid){
+  const un=cid==='yersiz',c=un?null:caseOf(cid);if(!un&&!c)return `<div class="view wrap"><div class="empty">Raf bulunamadı. <a href="#/">Kitaplığa dön</a></div></div>${nav('')}`;
+  const s=un?null:c.shelves.find(x=>x.id===sid)||c.shelves[0];if(!un&&!s)return `<div class="view wrap"><div class="empty">Bu kitaplıkta raf yok. <a href="#/">Kitaplığa dön</a></div></div>${nav('')}`;
+  const list=un?books.filter(b=>!placed(b)):onShelf(c.id,s.id);
+  const wood=un?'#2E2826':c.wood;
+  return `<div class="view wrap">
+   <div class="hd"><div style="display:flex;align-items:center;gap:12px"><a class="rb" href="#/" aria-label="Geri" style="background:var(--soft)">${ic('back')}</a>
+    <div><p class="mute" style="margin:0;font-size:14px">${un?'Rafsız kitaplar':esc(c.name)}</p><h1 style="font-size:28px">${un?'Yerleştir':esc(s.name)}</h1></div></div>
+    ${un?'':`<button class="btn sm" data-editcase="${c.id}">Düzenle</button>`}</div>
+   ${un?'':`<nav class="tabs2" aria-label="Raflar">${c.shelves.map(x=>`<a href="#/raf/${c.id}/${x.id}" ${x.id===s.id?'aria-current="page"':''}>${esc(x.name)} · ${onShelf(c.id,x.id).length}</a>`).join('')}</nav>`}
+   ${list.length?`<div class="stage" style="--wood:${wood}"><div class="cf" id="cf" data-key="${un?'yersiz':c.id+'/'+s.id}">${list.map(b=>`<button class="cfi" data-id="${b.id}" aria-label="${esc(b.title)}">${coverHTML(b)}</button>`).join('')}</div>
+     <div class="cfnav"><button id="cfPrev" aria-label="Önceki">${ic('back')}</button><span id="cfCount"></span><button id="cfNext" aria-label="Sonraki">${ic('back').replace('M15 5l-7 7 7 7','M9 5l7 7-7 7')}</button></div><div style="height:16px"></div></div>
+     <div class="cfinfo" id="cfInfo"></div>`:
+     `<div class="empty" style="margin-top:16px">${un?'Bütün kitaplar rafında.':'Bu raf boş.'}</div>`}
+   ${un?'':`<div class="acts" style="margin-top:16px"><button class="btn pri" id="addHere">${ic('scan',20)}Bu rafa kitap ekle</button><button class="btn" id="moveHere">${ic('plus',20)}Rafsızlardan ekle</button></div>`}
+  </div>${nav('lib')}`}
+function shelfBind(cid,sid){
+  hydrateCovers();
+  document.querySelectorAll('[data-editcase]').forEach(b=>b.onclick=()=>caseEditor(caseOf(b.dataset.editcase)));
+  const c=caseOf(cid),s=c&&(c.shelves.find(x=>x.id===sid)||c.shelves[0]);
+  const ah=$('#addHere');if(ah)ah.onclick=()=>{setting('lastLoc',JSON.stringify({c:c.id,s:s.id}));scanMode='shelf';location.hash='#/tara'};
+  const mh=$('#moveHere');if(mh)mh.onclick=()=>pickBooks(c,s);
+  const cf=$('#cf');if(!cf)return;const items=[...cf.querySelectorAll('.cfi')];let cur=-1,raf=0;
+  const show=i=>{const b=books.find(x=>x.id===items[i].dataset.id);if(!b)return;cfPos[cf.dataset.key]=i;$('#cfCount').textContent=(i+1)+' / '+items.length;
+    const info=$('#cfInfo');const un=cid==='yersiz';
+    info.innerHTML=`<h2>${esc(b.title)}</h2><p>${esc([b.author,b.year||b.firstYear].filter(Boolean).join(' · '))}</p>
+     <div style="display:flex;gap:6px;justify-content:center;margin-top:8px;flex-wrap:wrap">${b.read?'<span class="tag" style="color:var(--wine);border-color:#E6B9BE">Okundu</span>':''}${b.loan?`<span class="tag warn">${esc(b.loan.to)}’de</span>`:''}${b.genre?`<span class="tag">${esc(b.genre)}</span>`:''}</div>
+     <div class="acts" style="margin-top:14px"><a class="btn sm" href="#/kitap/${b.id}">Fişi aç</a><button class="btn ${un?'pri':''} sm" id="cfMove">${un?'Rafına koy':'Başka rafa taşı'}</button></div>`;
+    $('#cfMove').onclick=()=>pickPlace({c:b.caseId,s:b.shelfId},async(nc,ns)=>{const cp=JSON.parse(JSON.stringify(b));setLoc(cp,nc,ns);await save(cp);toast('“'+b.title+'” → '+(cp.shelf||'rafsız'));render()},{title:'“'+b.title+'” nereye?'})};
+  const upd=()=>{raf=0;const r=cf.getBoundingClientRect(),mid=r.left+r.width/2;let best=0,bd=1e9;
+    items.forEach((it,i)=>{const ir=it.getBoundingClientRect(),cx=ir.left+ir.width/2,o=(cx-mid)/(ir.width*.75),a=Math.max(-1,Math.min(1,o)),ao=Math.min(Math.abs(o),3);
+      it.style.transform=`translateZ(${-ao*110}px) rotateY(${-a*58}deg)`;it.style.zIndex=String(200-Math.round(ao*20));
+      if(Math.abs(cx-mid)<bd){bd=Math.abs(cx-mid);best=i}});
+    if(best!==cur){cur=best;show(best)}};
+  cf.addEventListener('scroll',()=>{if(!raf)raf=requestAnimationFrame(upd)},{passive:true});
+  const go=i=>{i=Math.max(0,Math.min(items.length-1,i));const it=items[i];cf.scrollTo({left:it.offsetLeft-(cf.clientWidth-it.offsetWidth)/2,behavior:'smooth'})};
+  items.forEach((it,i)=>it.onclick=()=>{if(i===cur)location.hash='#/kitap/'+it.dataset.id;else go(i)});
+  $('#cfPrev').onclick=()=>go(cur-1);$('#cfNext').onclick=()=>go(cur+1);
+  const start=Math.min(cfPos[cf.dataset.key]||0,items.length-1);const it0=items[start];cf.scrollLeft=it0.offsetLeft-(cf.clientWidth-it0.offsetWidth)/2;upd()}
+
+/* ---- yer seçici ---- */
+function sheet(html,label){const box=$('#sheetBox');box.innerHTML=`<div class="sheet" role="dialog" aria-modal="true" aria-label="${esc(label)}"><div><div class="grab"></div>${html}</div></div>`;
+  const close=()=>{box.innerHTML=''};box.querySelector('.sheet').onclick=e=>{if(e.target.classList.contains('sheet'))close()};return {box,close}}
+function pickPlace(cur,onPick,{title='Nereye?',allowNone=true}={}){
+  const {box,close}=sheet(`<h2 style="font-size:24px">${esc(title)}</h2><p class="mute" style="margin:4px 0 0;font-size:15px">Bir rafa dokunun.</p>
+   ${places.map(c=>`<div class="pk-case ${isLight(c.wood)?'light':''}" style="--wood:${c.wood}"><h3>${esc(c.name)}</h3>${c.shelves.map(s=>`<button class="pk-sh" data-c="${c.id}" data-s="${s.id}" aria-pressed="${cur&&cur.c===c.id&&cur.s===s.id}">${esc(s.name)}<span>${onShelf(c.id,s.id).length} kitap</span></button>`).join('')}</div>`).join('')}
+   <div class="acts" style="margin-top:16px;justify-content:flex-start"><button class="btn sm" id="pkNew">${ic('plus',18)}Yeni kitaplık</button>${allowNone?'<button class="btn sm" id="pkNone">Rafsız bırak</button>':''}<button class="btn sm" id="pkX">Vazgeç</button></div>`,'Raf seç');
+  box.querySelectorAll('.pk-sh').forEach(b=>b.onclick=()=>{close();onPick(b.dataset.c,b.dataset.s)});
+  $('#pkX').onclick=close;const pn=$('#pkNone');if(pn)pn.onclick=()=>{close();onPick('','')};
+  $('#pkNew').onclick=()=>caseEditor(null,()=>pickPlace(cur,onPick,{title,allowNone}))}
+/* ---- kitaplık düzenleyici ---- */
+function caseEditor(c,after){const isNew=!c;const d=c?JSON.parse(JSON.stringify(c)):{id:nid(),name:'',wood:'#5E3E28',shelves:newShelves(4)};
+  const draw=()=>{const {box,close}=sheet(`<h2 style="font-size:24px">${isNew?'Yeni kitaplık':'Kitaplığı düzenle'}</h2>
+    <label class="field" style="margin-top:14px"><span>Adı</span><input id="ceName" value="${esc(d.name)}" placeholder="ör. Salon, Çalışma odası, Yatak odası"></label>
+    <div class="field" style="margin-top:14px"><span>Rengi</span><div class="woods">${WOODS.map(([n,w])=>`<button style="background:${w}" data-w="${w}" aria-label="${n}" aria-pressed="${d.wood===w}"></button>`).join('')}</div></div>
+    <div class="field" style="margin-top:14px"><span>Raflar (yukarıdan aşağı)</span>${d.shelves.map((s,i)=>`<div class="shrow"><input data-si="${i}" value="${esc(s.name)}" aria-label="Raf adı"><button class="btn sm" data-del="${i}" aria-label="Rafı sil" ${d.shelves.length<2?'disabled':''}>${ic('x',18)}</button></div>`).join('')}
+     <button class="btn sm" id="ceAdd" style="margin-top:8px;align-self:flex-start">${ic('plus',18)}Raf ekle</button></div>
+    <div style="display:flex;gap:10px;margin-top:18px"><button class="btn" id="ceX" style="flex:1">Vazgeç</button><button class="btn pri" id="ceOk" style="flex:2">${isNew?'Oluştur':'Kaydet'}</button></div>
+    ${isNew?'':`<button class="btn" id="ceDel" style="width:100%;margin-top:12px;color:var(--red);border-color:#F1B9B3">${ic('trash',18)}Kitaplığı sil</button>`}`,'Kitaplık');
+   const sync=()=>{d.name=$('#ceName').value;box.querySelectorAll('[data-si]').forEach(i=>d.shelves[+i.dataset.si].name=i.value)};
+   box.querySelectorAll('[data-w]').forEach(b=>b.onclick=()=>{sync();d.wood=b.dataset.w;draw()});
+   box.querySelectorAll('[data-del]').forEach(b=>b.onclick=()=>{sync();const s=d.shelves[+b.dataset.del];const n=onShelf(d.id,s.id).length;if(n&&!b.dataset.sure){b.dataset.sure=1;b.innerHTML=n+' kitap rafsız kalır — sil?';b.style.color='var(--red)';return}d.shelves.splice(+b.dataset.del,1);draw()});
+   $('#ceAdd').onclick=()=>{sync();d.shelves.push({id:nid(),name:(d.shelves.length+1)+'. raf'});draw()};
+   $('#ceX').onclick=()=>{close();after&&after()};
+   $('#ceOk').onclick=async()=>{sync();d.name=d.name.trim()||'Kitaplık';d.shelves.forEach((s,i)=>s.name=s.name.trim()||(i+1)+'. raf');
+     const i=places.findIndex(p=>p.id===d.id);if(i>-1)places[i]=d;else places.push(d);savePlaces();
+     for(const b of books.filter(b=>b.caseId===d.id)){const cp=JSON.parse(JSON.stringify(b));if(!d.shelves.some(s=>s.id===cp.shelfId))setLoc(cp,'','');else setLoc(cp,d.id,cp.shelfId);await save(cp)}
+     close();toast(isNew?'“'+d.name+'” oluşturuldu':'Kaydedildi');if(after)after();else render()};
+   const del=$('#ceDel');if(del)del.onclick=async()=>{if(!del.dataset.sure){del.dataset.sure=1;del.textContent='Emin misiniz? Kitaplar silinmez, rafsız kalır';return}
+     places=places.filter(p=>p.id!==d.id);savePlaces();for(const b of books.filter(b=>b.caseId===d.id)){const cp=JSON.parse(JSON.stringify(b));setLoc(cp,'','');await save(cp)}close();toast('Kitaplık silindi');location.hash='#/';render()}};
+  draw()}
+/* ---- rafsızlardan seçip ekle ---- */
+function pickBooks(c,s){const un=books.filter(b=>!placed(b)).concat(books.filter(b=>placed(b)&&!(b.caseId===c.id&&b.shelfId===s.id)));const sel=new Set();
+  const {box,close}=sheet(`<h2 style="font-size:24px">${esc(s.name)} rafına ekle</h2><p class="mute" style="margin:4px 0 0;font-size:15px">Kitaplara dokunarak seçin. Önce rafsız olanlar gösteriliyor.</p>
+   <div class="grid" style="grid-template-columns:repeat(auto-fill,minmax(84px,1fr))">${un.map(b=>`<button class="bk" data-pick="${b.id}" aria-pressed="false" style="position:relative">${coverHTML(b)}<span class="t" style="font-size:13px">${esc(b.title)}</span>${placed(b)?`<span class="a">${esc(b.shelf)}</span>`:''}</button>`).join('')||'<p class="mute">Eklenecek kitap yok.</p>'}</div>
+   <div style="position:sticky;bottom:0;padding-top:12px;background:var(--bg)"><button class="btn pri" id="pbOk" style="width:100%" disabled>Seçilenleri koy</button></div>`,'Kitap seç');
+  hydrateCovers(box);
+  box.querySelectorAll('[data-pick]').forEach(b=>b.onclick=()=>{const id=b.dataset.pick;if(sel.has(id))sel.delete(id);else sel.add(id);b.setAttribute('aria-pressed',sel.has(id));b.querySelector('.cv').style.outline=sel.has(id)?'4px solid var(--wine)':'';b.querySelector('.cv').style.outlineOffset='2px';$('#pbOk').disabled=!sel.size;$('#pbOk').textContent=sel.size?sel.size+' kitabı '+s.name+' rafına koy':'Seçilenleri koy'});
+  $('#pbOk').onclick=async()=>{for(const id of sel){const cp=JSON.parse(JSON.stringify(books.find(x=>x.id===id)));setLoc(cp,c.id,s.id);await save(cp)}close();toast(sel.size+' kitap yerleştirildi');render()}}
 
 /* ================= TARA ================= */
 let scanMode='shelf',pending=[],stream=null,detTimer=null,oneFiles={cover:null,info:[]};
@@ -311,14 +465,15 @@ function scanView(){
   <div class="modes" role="group" aria-label="Tarama türü">
    <button data-m="shelf" aria-pressed="${scanMode==='shelf'}">Raf</button><button data-m="bar" aria-pressed="${scanMode==='bar'}">Barkod</button><button data-m="one" aria-pressed="${scanMode==='one'}">Kapak</button></div>
   ${scanMode!=='bar'&&!hasKey?`<div class="card" style="padding:14px;margin-top:14px;border-color:#F1B9B3;background:var(--redbg)"><b>Claude API anahtarı gerekli.</b> <span class="mute">Fotoğraftan okumak için <a href="#/ayarlar">Ayarlar</a>’dan anahtarınızı girin. Barkod taraması anahtarsız çalışır.</span></div>`:''}
-  <div id="scanBody"></div></div>${nav('')}`}
+  ${locBtnHTML()}<div id="scanBody"></div></div>${nav('')}`}
+function locBtnHTML(){const l=lastLoc();return `<button class="locbtn" id="locBtn"><span><small>Eklenen kitaplar nereye konacak?</small><b>${l?esc(locName(l.c,l.s)):'Raf seçilmedi'}</b></span><span class="btn sm" style="pointer-events:none">Değiştir</span></button>`}
+function bindLocBtn(){const b=$('#locBtn');if(b)b.onclick=()=>pickPlace(lastLoc(),(c,s)=>{setting('lastLoc',c?JSON.stringify({c,s}):'');render()},{title:'Yeni kitaplar nereye?'})}
 function scanBody(){
   const el=$('#scanBody');if(!el)return;
   if(scanMode==='shelf'){
     el.innerHTML=`<div class="drop"><h2 style="font-size:24px">Rafın fotoğrafını çekin</h2><p>Sırtlar net ve düz görünsün; her fotoğrafta tek raf en iyisi.</p>
       <div class="acts"><button class="btn pri" id="shotShelf">${ic('cam')}Fotoğraf çek</button><button class="btn" id="pickShelf">Galeriden</button></div>
-      <label class="field" style="margin-top:16px;text-align:left"><span>Hangi raf? (isteğe bağlı)</span><input id="shelfName" placeholder="ör. Salon – üst raf" value="${esc(setting('lastShelf'))}" list="shelfList"></label>
-      <datalist id="shelfList">${[...new Set(books.map(b=>b.shelf).filter(Boolean))].map(s=>`<option value="${esc(s)}">`).join('')}</datalist>
+
       <p id="scanMsg" style="margin:12px 0 0"></p><div class="thumbs" id="thumbs"></div></div>
       <div id="review"></div>`;
     $('#shotShelf').onclick=()=>$('#fileShelf').click();$('#pickShelf').onclick=()=>$('#fileShelfMany').click();
@@ -352,10 +507,10 @@ let busy=0;
 $('#fileShelf').onchange=e=>{scanShelf([...e.target.files]);e.target.value=''};
 $('#fileShelfMany').onchange=e=>{scanShelf([...e.target.files]);e.target.value=''};
 async function scanShelf(files){
-  const shelf=($('#shelfName')&&$('#shelfName').value.trim())||'';setting('lastShelf',shelf);
+  const L=lastLoc();
   for(const f of files){busy++;msg();const th=document.createElement('img');th.src=URL.createObjectURL(f);$('#thumbs')&&$('#thumbs').append(th);
     try{const v=await claude(P_SHELF,[await shrink(f,1600)],'shelf');const have=new Set(books.map(keyOf)),inP=new Set(pending.map(keyOf));
-      for(const x of (v.kitaplar||[])){const p={id:nid(),title:String(x.baslik||'').trim(),author:String(x.yazar||'').trim(),publisher:String(x.yayinevi||'').trim(),shelf,low:x.emin==='dusuk',guess:!!x.tahmin};
+      for(const x of (v.kitaplar||[])){const p={id:nid(),title:String(x.baslik||'').trim(),author:String(x.yazar||'').trim(),publisher:String(x.yayinevi||'').trim(),loc:L,low:x.emin==='dusuk',guess:!!x.tahmin};
         if(!p.title||inP.has(keyOf(p)))continue;inP.add(keyOf(p));p.dup=have.has(keyOf(p));p.sel=!p.dup;pending.push(p)}
       renderReview()}catch(e){$('#scanMsg')&&($('#scanMsg').innerHTML='<span class="err">'+esc(errText(e))+'</span>')}finally{busy--;msg()}}
 }
@@ -371,7 +526,7 @@ function renderReview(){const el=$('#review');if(!el)return;if(!pending.length){
   $('#togAll').onclick=()=>{const all=pending.every(p=>p.sel);pending.forEach(p=>p.sel=!all);renderReview()};
   $('#addSel').onclick=addPending}
 async function addPending(){const sel=pending.filter(p=>p.sel&&p.title.trim());if(!sel.length)return;
-  const added=[];for(const p of sel){const b=blank();Object.assign(b,{id:p.id,title:p.title.trim(),author:p.author.trim(),publisher:p.publisher,shelf:p.shelf});if(p.low)b.unv=['title'];await save(b);added.push(b)}
+  const added=[];for(const p of sel){const b=blank();Object.assign(b,{id:p.id,title:p.title.trim(),author:p.author.trim(),publisher:p.publisher});if(p.loc)setLoc(b,p.loc.c,p.loc.s);if(p.low)b.unv=['title'];await save(b);added.push(b)}
   pending=pending.filter(p=>!p.sel);toast(added.length+' kitap eklendi — bilgiler internetten tamamlanıyor');location.hash='#/';enrichMany(added)}
 let enrichRun=null;
 async function enrichMany(list,onProg){if(enrichRun)return;enrichRun={done:0,total:list.length};let filled=0;
@@ -398,7 +553,7 @@ async function lookupIsbn(v){const s=cleanIsbn(v),out=$('#barOut');if(!out||!s)r
   if(!b.title){out.innerHTML=`<div class="card" style="padding:14px;margin-top:12px"><b>Bu ISBN internette bulunamadı.</b><p class="mute" style="margin:6px 0 12px">Kapak fotoğrafıyla “Kapak” sekmesinden ekleyebilir ya da elle doldurabilirsiniz.</p><button class="btn" id="manual">Elle doldur</button></div>`;$('#manual').onclick=()=>openNew(b);return}
   out.innerHTML=`<div class="card feat" style="margin-top:12px"><div style="width:72px;flex:none">${coverHTML(b)}</div><div style="display:flex;flex-direction:column;gap:4px;flex:1"><b style="font:400 19px/1.15 var(--serif)">${esc(b.title)}</b><span class="mute">${esc([b.author,b.publisher,b.year].filter(Boolean).join(' · '))}</span>
     <div style="display:flex;gap:8px;margin-top:6px"><button class="btn pri sm" id="quickAdd">Ekle</button><button class="btn sm" id="openFull">Düzenle</button></div></div></div>`;
-  $('#quickAdd').onclick=async()=>{await save(b);toast('“'+b.title+'” eklendi');out.innerHTML='<p class="mute">Eklendi. Sıradaki barkodu okutun.</p>'};
+  $('#quickAdd').onclick=async()=>{const L=lastLoc();if(L)setLoc(b,L.c,L.s);await save(b);toast('“'+b.title+'” eklendi');out.innerHTML='<p class="mute">Eklendi. Sıradaki barkodu okutun.</p>'};
   $('#openFull').onclick=()=>openNew(b)}
 
 /* ================= KİTAP FİŞİ ================= */
@@ -413,7 +568,7 @@ function bookView(id){const b=books.find(x=>x.id===id);if(!b)return `<div class=
   <div style="text-align:center;margin-top:16px"><h1 style="font-size:30px">${esc(b.title)}</h1><p style="margin:4px 0 0;font-size:17px;color:var(--ink2)">${esc(b.author)}</p></div>
   <div style="display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin-top:14px">
    <button class="chip" id="readBtn" aria-pressed="${b.read}" style="${b.read?'background:var(--wine);border-color:var(--wine)':''}">${b.read?'✓ Okudum':'Okumadım'}</button>
-   ${b.shelf?`<span class="chip" style="display:inline-flex;align-items:center">${esc(b.shelf)}</span>`:''}${b.genre?`<span class="chip" style="display:inline-flex;align-items:center">${esc(b.genre)}</span>`:''}</div>
+   <button class="chip" id="locChip" style="display:inline-flex;align-items:center;gap:6px">${ic('shelf',18)}${placed(b)?esc(b.shelf):'Rafa koy'}</button>${b.genre?`<span class="chip" style="display:inline-flex;align-items:center">${esc(b.genre)}</span>`:''}</div>
   ${facts.length?`<div class="card facts">${facts.map(f=>`<div><b>${esc(f[0])}</b><span>${f[1]}</span></div>`).join('')}</div>`:''}
   ${editMode?`<div class="fg">${FIELDS.map(([k,l,ta])=>`<label class="field ${ta||k==='title'?'w2':''}"><span>${l} ${tags(k)}</span>${ta?`<textarea data-k="${k}">${esc(b[k])}</textarea>`:`<input data-k="${k}" value="${esc(b[k])}" ${['isbn','pages','year','firstYear'].includes(k)?'inputmode="numeric"':''}>`}</label>`).join('')}</div>
     <div class="acts" style="margin-top:14px;justify-content:flex-start"><button class="btn sm" id="coverBtn">${ic('cam',18)}Kapak çek</button><button class="btn sm" id="infoBtn">Künyeden doldur</button><button class="btn sm" id="webBtn">${ic('globe',18)}İnternetten tamamla</button></div>`:
@@ -435,6 +590,7 @@ async function bookBind(id){const b=books.find(x=>x.id===id);if(!b)return;hydrat
   const upd=async fn=>{const c=JSON.parse(JSON.stringify(books.find(x=>x.id===id)));fn(c);await save(c);return c};
   $('#editBtn').onclick=async()=>{if(editMode){await upd(c=>document.querySelectorAll('[data-k]').forEach(i=>{const k=i.dataset.k,v=i.value.trim();if(v!==c[k]){c[k]=v;c.web=(c.web||[]).filter(x=>x!==k);c.unv=(c.unv||[]).filter(x=>x!==k)}}));toast('Kaydedildi')}editMode=!editMode;render()};
   $('#readBtn').onclick=async()=>{await upd(c=>c.read=!c.read);render()};
+  $('#locChip').onclick=()=>pickPlace({c:b.caseId,s:b.shelfId},async(nc,ns)=>{await upd(c=>setLoc(c,nc,ns));toast(nc?'Yerleştirildi: '+locName(nc,ns):'Rafsız bırakıldı');render()},{title:'“'+b.title+'” nereye?'});
   let nt;$('#noteIn').oninput=e=>{clearTimeout(nt);$('#noteSaved').textContent='…';nt=setTimeout(async()=>{await upd(c=>c.note=e.target.value);$('#noteSaved').textContent='kaydedildi'},600)};
   const lend=$('#lendBtn');if(lend)lend.onclick=async()=>{const to=$('#lTo').value.trim();if(!to){$('#lTo').focus();return}await upd(c=>c.loan={to,date:$('#lDate').value||today(),due:$('#lDue').value||''});toast('Ödünç kaydedildi');render()};
   const back=$('#backBtn');if(back)back.onclick=async()=>{await upd(c=>{c.loans=[...(c.loans||[]),{to:c.loan.to,date:c.loan.date,back:today()}];c.loan=null});toast('Geri geldi');render()};
@@ -455,7 +611,7 @@ function openNew(b){const box=$('#sheetBox');
   const close=async drop=>{box.innerHTML='';if(drop&&b.coverLocal)await coverDel(b.id).catch(()=>{})};
   $('#nCancel').onclick=()=>close(true);box.querySelector('.sheet').onclick=e=>{if(e.target.classList.contains('sheet'))close(true)};
   $('#nSave').onclick=async()=>{box.querySelectorAll('[data-k]').forEach(i=>{const k=i.dataset.k,v=i.value.trim();if(v!==b[k]){b[k]=v;b.web=(b.web||[]).filter(x=>x!==k)}});if(!b.title){box.querySelector('[data-k=title]').focus();return}
-    await save(b);close(false);toast('“'+b.title+'” eklendi');location.hash='#/kitap/'+b.id}}
+    if(!placed(b)){const L=lastLoc();if(L)setLoc(b,L.c,L.s)}await save(b);close(false);toast('“'+b.title+'” eklendi');location.hash='#/kitap/'+b.id}}
 
 /* ================= ÖDÜNÇ ================= */
 function loanView(){const L=books.filter(b=>b.loan).sort((a,b)=>{const la=a.loan.due&&days(a.loan.due)>0,lb=b.loan.due&&days(b.loan.due)>0;return (lb-la)||(a.loan.date||'').localeCompare(b.loan.date||'')});
@@ -500,24 +656,27 @@ function setBind(){
     $('#bulk').disabled=true;$('#bulkProg').hidden=false;await enrichMany(list,p=>{const el=$('#bulkProg i');if(el)el.style.width=Math.round(p.done/p.total*100)+'%'});render()};
   $('#exp').onclick=exportAll;$('#imp').onclick=()=>$('#fileImport').click()}
 async function exportAll(){const out=[];for(const b of books){const o={...b};if(b.coverLocal){const bl=await coverGet(b.id);if(bl)o.coverData='data:image/jpeg;base64,'+await b64(bl)}out.push(o)}
-  const blob=new Blob([JSON.stringify({app:'kitapligim',v:1,exported:new Date().toISOString(),books:out},null,1)],{type:'application/json'});
+  const blob=new Blob([JSON.stringify({app:'kitapligim',v:2,exported:new Date().toISOString(),places,books:out},null,1)],{type:'application/json'});
   const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='kitapligim-yedek-'+today()+'.json';document.body.append(a);a.click();a.remove()}
 $('#fileImport').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;
   try{const j=JSON.parse(await f.text());const list=Array.isArray(j)?j:j.books;if(!Array.isArray(list))throw 0;
+    if(Array.isArray(j.places)){for(const pc of j.places){if(pc&&pc.id&&!caseOf(pc.id)&&Array.isArray(pc.shelves))places.push(pc)}savePlaces()}
     const have=new Set(books.map(b=>b.id)),haveK=new Set(books.map(keyOf));let n=0,skip=0;
     for(const x of list){if(!x||!x.title){skip++;continue}if(have.has(x.id)||haveK.has(keyOf(x))){skip++;continue}
       const b=Object.assign(blank(),x);b.id=x.id||nid();b.loans=x.loans||[];delete b.coverData;delete b.cover;
       if(x.coverData){try{const bl=await (await fetch(x.coverData)).blob();await coverPut(b.id,bl);b.coverLocal=true}catch(er){}}
+      if(b.caseId&&placed(b))b.shelf=locName(b.caseId,b.shelfId);else{const s0=(x.shelf||'').trim();let hit=null;for(const pc of places)for(const s of pc.shelves)if(!hit&&(s.name===s0||pc.name+' · '+s.name===s0))hit=[pc.id,s.id];setLoc(b,hit?hit[0]:'',hit?hit[1]:'')}
       await save(b);n++}
     toast(n+' kitap yüklendi'+(skip?', '+skip+' tanesi zaten vardı':''));render()}catch(er){toast('Bu dosya okunamadı; Kitaplığım yedeği olduğundan emin olun.')}};
 
 /* ================= yönlendirme ================= */
-function curRoute(){const h=location.hash||'#/';return h.startsWith('#/kitap/')?'book':h==='#/tara'?'scan':h==='#/odunc'?'loan':h==='#/ayarlar'?'set':h==='#/okuma'?'stat':'lib'}
+function curRoute(){const h=location.hash||'#/';return h.startsWith('#/raf/')?'shelf':h.startsWith('#/kitap/')?'book':h==='#/tara'?'scan':h==='#/odunc'?'loan':h==='#/ayarlar'?'set':h==='#/okuma'?'stat':'lib'}
 let lastRoute='';
 function render(){const r=curRoute(),app=$('#app');if(r!=='scan')stopCam();if(r!=='book')editMode=r===lastRoute?editMode:false;
   const keep=r===lastRoute?window.scrollY:0;
   if(r==='lib'){app.innerHTML=libView();libBind()}
-  else if(r==='scan'){app.innerHTML=scanView();document.querySelectorAll('[data-m]').forEach(b=>b.onclick=()=>{stopCam();scanMode=b.dataset.m;render()});scanBody()}
+  else if(r==='shelf'){const [,,cid,sid]=location.hash.slice(1).split('/');app.innerHTML=shelfView(cid,sid);shelfBind(cid,sid)}
+  else if(r==='scan'){app.innerHTML=scanView();document.querySelectorAll('[data-m]').forEach(b=>b.onclick=()=>{stopCam();scanMode=b.dataset.m;render()});bindLocBtn();scanBody()}
   else if(r==='book'){const id=location.hash.slice(8);app.innerHTML=bookView(id);bookBind(id)}
   else if(r==='loan'){app.innerHTML=loanView();hydrateCovers()}
   else if(r==='stat'){app.innerHTML=statView()}
@@ -526,7 +685,7 @@ function render(){const r=curRoute(),app=$('#app');if(r!=='scan')stopCam();if(r!
 window.addEventListener('hashchange',()=>{if(curRoute()!=='book')editMode=false;render()});
 
 (async()=>{
-  try{DB=await idb();books=await dbAll()}catch(e){$('#app').innerHTML='<div class="view"><div class="empty">Depolama açılamadı. Tarayıcının gizli sekmesinde değilseniz sayfayı yenileyin.</div></div>';return}
+  try{DB=await idb();books=await dbAll();await initPlaces()}catch(e){$('#app').innerHTML='<div class="view"><div class="empty">Depolama açılamadı. Tarayıcının gizli sekmesinde değilseniz sayfayı yenileyin.</div></div>';return}
   render();
   if(navigator.storage&&navigator.storage.persist)navigator.storage.persist().catch(()=>{});
   if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').catch(()=>{});
