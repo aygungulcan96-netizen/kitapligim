@@ -125,11 +125,14 @@ a{color:var(--wine)}
 .bc-ed{min-width:44px;height:40px;border-radius:20px;border:1px solid rgba(255,255,255,.3);background:rgba(0,0,0,.15);color:inherit;font-weight:700;font-size:14px;padding:0 12px}
 .bcase.light .bc-ed{border-color:rgba(0,0,0,.2);background:rgba(255,255,255,.4)}
 .plank{display:block;text-decoration:none;color:inherit;margin-top:8px;position:relative;border-radius:8px 8px 3px 3px;background:rgba(0,0,0,.30);box-shadow:inset 0 6px 10px rgba(0,0,0,.25)}
-.bcase.light .plank{background:rgba(60,40,20,.12)}
+.bcase.light .plank{background:rgba(255,255,255,.45);box-shadow:inset 0 6px 10px rgba(120,80,40,.15)}
+.bcase.light .plank::after{filter:brightness(.86)}
 .plank::after{content:"";position:absolute;left:-4px;right:-4px;bottom:-7px;height:8px;border-radius:2px;background:var(--wood);filter:brightness(1.25);box-shadow:0 3px 4px rgba(0,0,0,.3)}
-.spines{height:70px;display:flex;align-items:flex-end;gap:2px;padding:8px 10px 0;overflow:hidden}
-.spines i{display:block;flex:none;border-radius:2px 2px 0 0;box-shadow:inset -2px 0 0 rgba(0,0,0,.2),inset 1px 0 0 rgba(255,255,255,.15)}
-.spines i.lean{transform:rotate(8deg);transform-origin:bottom left;margin-left:4px}
+.spines{height:124px;display:flex;align-items:flex-end;gap:3px;padding:10px 10px 0;overflow:hidden}
+.spines i{display:flex;align-items:center;justify-content:center;flex:none;border-radius:3px 3px 0 0;overflow:hidden;box-shadow:inset -3px 0 0 rgba(0,0,0,.12),inset 2px 0 0 rgba(255,255,255,.25),inset 0 8px 0 rgba(255,255,255,.18)}
+.spines i span{writing-mode:vertical-rl;transform:rotate(180deg);font:700 12.5px/1 var(--sans);letter-spacing:.01em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-height:calc(100% - 16px)}
+.spines .more{flex:none;align-self:center;margin-left:6px;font-size:14px;font-weight:700;padding:4px 10px;border-radius:12px;background:rgba(255,255,255,.7);color:var(--ink)}
+.spines i.lean{transform:rotate(7deg);transform-origin:bottom left;margin-left:6px}
 .spines .emp{font-size:13px;opacity:.7;align-self:center;margin:0 auto}
 .pl{position:absolute;left:10px;top:-2px;transform:translateY(-50%);font-size:12px;font-weight:700;background:rgba(0,0,0,.55);color:#fff;padding:1px 9px;border-radius:9px;display:none}
 .plank:focus-visible .pl,.plank:hover .pl{display:block}
@@ -147,6 +150,8 @@ a{color:var(--wine)}
 .cfi:focus-visible{outline:3px solid #F0C76A;outline-offset:4px;border-radius:6px}
 .cfnav{display:flex;justify-content:center;gap:14px;align-items:center;margin-top:-30px;position:relative;z-index:2}
 .cfnav button{width:46px;height:46px;border-radius:23px;border:0;background:rgba(255,255,255,.9);color:var(--ink);display:flex;align-items:center;justify-content:center;box-shadow:0 4px 12px rgba(0,0,0,.25)}
+.stage.light .cfnav span{color:var(--ink);text-shadow:none}
+.stage.light::after{filter:brightness(.86)}
 .cfnav span{color:#fff;font-weight:700;font-size:14px;min-width:64px;text-align:center;text-shadow:0 1px 3px rgba(0,0,0,.5)}
 .cfinfo{text-align:center;padding:16px 4px 0;min-height:120px}
 .cfinfo h2{font-size:26px}.cfinfo p{margin:4px 0 0;color:var(--ink2)}
@@ -162,7 +167,8 @@ a{color:var(--wine)}
 .pk-case.light{color:var(--ink)}
 .pk-case h3{font:400 19px var(--serif);margin:2px 4px 8px}
 .pk-sh{display:flex;justify-content:space-between;align-items:center;width:100%;min-height:52px;margin-top:6px;padding:0 14px;border-radius:10px;border:2px solid transparent;background:rgba(0,0,0,.28);color:inherit;font-weight:700;font-size:16px}
-.pk-case.light .pk-sh{background:rgba(60,40,20,.12)}
+.pk-case.light .pk-sh{background:rgba(255,255,255,.5)}
+.pk-case.light .pk-sh[aria-pressed=true]{border-color:var(--wine);background:rgba(255,255,255,.85)}
 .pk-sh span{font-weight:600;font-size:14px;opacity:.8}
 .pk-sh[aria-pressed=true]{border-color:#F0C76A;background:rgba(240,199,106,.25)}
 .woods{display:flex;gap:10px;flex-wrap:wrap}.woods button{width:52px;height:52px;border-radius:14px;border:3px solid transparent;box-shadow:inset 0 0 0 1px rgba(0,0,0,.15)}
@@ -203,7 +209,9 @@ const cleanIsbn=s=>String(s||'').replace(/[^0-9Xx]/g,'').toUpperCase();
 function isbnOk(s){s=cleanIsbn(s);if(/^\d{13}$/.test(s)){let t=0;for(let i=0;i<12;i++)t+=(+s[i])*(i%2?3:1);return (10-t%10)%10===+s[12]}
   if(/^\d{9}[\dX]$/.test(s)){let t=0;for(let i=0;i<10;i++)t+=(s[i]==='X'?10:+s[i])*(10-i);return t%11===0}return false}
 function to13(s){s=cleanIsbn(s);if(s.length!==10)return s;const b='978'+s.slice(0,9);let t=0;for(let i=0;i<12;i++)t+=(+b[i])*(i%2?3:1);return b+((10-t%10)%10)}
-const COLS=['#8A2B37','#2F5D62','#9A6B12','#40394A','#7A4B2A','#1F3F5C','#A6463A','#3E5A3A','#5C2240','#6B5A2F'];
+const COLS=['#E8735A','#F2A541','#3E9C95','#5B8DD6','#7FB069','#9B7FD1','#E07BA0','#2F7FA3','#F3D9A4','#D95F4B','#4FB3BF','#F6C85F','#B5D99C','#F4A9A8'];
+const lum=c=>{const n=parseInt(c.slice(1),16),f=v=>{v/=255;return v<=.03928?v/12.92:Math.pow((v+.055)/1.055,2.4)};return .2126*f(n>>16)+.7152*f(n>>8&255)+.0722*f(n&255)};
+const textOn=c=>lum(c)>.36?'#2A211D':'#FFFFFF';
 const colOf=id=>{let h=0;for(const c of String(id))h=(h*31+c.charCodeAt(0))>>>0;return COLS[h%COLS.length]};
 const I={
  shelf:'<path d="M4 4h4v16H4zM10 4h4v16h-4zM16 5l3.5-1 3 15.5-3.5 1z"/>',
@@ -240,8 +248,9 @@ async function remove(id){books=books.filter(b=>b.id!==id);await dbDel(id);await
 const setting=(k,v)=>{try{if(v===undefined)return localStorage.getItem('kt-'+k)||'';localStorage.setItem('kt-'+k,v)}catch(e){return ''}};
 /* kitaplıklar ve raflar */
 let places=[];
-const WOODS=[['Ceviz','#5E3E28'],['Meşe','#9A6B3E'],['Antrasit','#2E2826'],['Bordo','#6B1F2A'],['Lacivert','#1F3348'],['Beyaz','#E9E1D6']];
-const isLight=w=>w==='#E9E1D6';
+const WOODS=[['Bal meşe','#E2B97F'],['Açık meşe','#EED8B4'],['Adaçayı','#B5CFA9'],['Gök mavisi','#A9CDE6'],['Mercan','#F2AE94'],['Krem','#F6EEDF']];
+const OLDWOOD={'#5E3E28':'#E2B97F','#9A6B3E':'#EED8B4','#2E2826':'#B5CFA9','#6B1F2A':'#F2AE94','#1F3348':'#A9CDE6','#E9E1D6':'#F6EEDF'};
+const isLight=w=>lum(w||'#000000')>.36;
 function savePlaces(){setting('places',JSON.stringify(places))}
 const caseOf=id=>places.find(p=>p.id===id);
 function locName(caseId,shelfId){const c=caseOf(caseId);if(!c)return '';const s=c.shelves.find(x=>x.id===shelfId);return c.name+(s?' · '+s.name:'')}
@@ -250,9 +259,9 @@ const placed=b=>{const c=caseOf(b.caseId);return !!(c&&c.shelves.some(s=>s.id===
 const onShelf=(cid,sid)=>books.filter(b=>b.caseId===cid&&b.shelfId===sid);
 function newShelves(n){return Array.from({length:n},(_,i)=>({id:nid(),name:(i+1)+'. raf'}))}
 async function initPlaces(){try{places=JSON.parse(setting('places')||'[]')||[]}catch(e){places=[]}
-  if(places.length)return;
+  if(places.length){let ch=false;places.forEach(p=>{if(OLDWOOD[p.wood]){p.wood=OLDWOOD[p.wood];ch=true}});if(ch)savePlaces();return}
   const names=[...new Set(books.map(b=>(b.shelf||'').trim()).filter(Boolean))].slice(0,12);
-  const c={id:nid(),name:'Salon',wood:'#5E3E28',shelves:names.length?names.map(n=>({id:nid(),name:n})):newShelves(4)};
+  const c={id:nid(),name:'Salon',wood:'#E2B97F',shelves:names.length?names.map(n=>({id:nid(),name:n})):newShelves(4)};
   places=[c];savePlaces();
   for(const b of books){const s=c.shelves.find(x=>x.name===(b.shelf||'').trim());if(s){setLoc(b,c.id,s.id);await dbPut(b)}}}
 function lastLoc(){try{const l=JSON.parse(setting('lastLoc')||'null');if(l&&caseOf(l.c)&&caseOf(l.c).shelves.some(s=>s.id===l.s))return l}catch(e){}return null}
@@ -322,7 +331,7 @@ function fromAI(o){const r={};for(const k in AI){const v=o&&o[k];if(v!=null&&Str
 let toastT;
 function toast(msg,undo){const box=$('#toastBox');box.innerHTML=`<div class="toast" role="status"><span>${esc(msg)}</span>${undo?'<button id="undo">Geri al</button>':''}</div>`;
   if(undo)$('#undo').onclick=()=>{box.innerHTML='';undo()};clearTimeout(toastT);toastT=setTimeout(()=>box.innerHTML='',5000)}
-function coverHTML(b,cls=''){return `<div class="cv ${cls}" data-cv="${b.id}">${b.coverUrl&&!b.coverLocal?`<img src="${esc(b.coverUrl)}" alt="" loading="lazy" onerror="this.remove()">`:''}<div class="ph" style="background:${colOf(b.id)}"><b>${esc(b.title||'Adsız')}</b><span>${esc(b.author)}</span></div>${flagHTML(b)}</div>`}
+function coverHTML(b,cls=''){return `<div class="cv ${cls}" data-cv="${b.id}">${b.coverUrl&&!b.coverLocal?`<img src="${esc(b.coverUrl)}" alt="" loading="lazy" onerror="this.remove()">`:''}<div class="ph" style="background:${colOf(b.id)};color:${textOn(colOf(b.id))}"><b>${esc(b.title||'Adsız')}</b><span>${esc(b.author)}</span></div>${flagHTML(b)}</div>`}
 function flagHTML(b){if(!b.loan)return '';const late=b.loan.due&&days(b.loan.due)>0;return `<span class="flag ${late?'late':''}">${late?'Gecikti':'Ödünçte'}</span>`}
 async function hydrateCovers(root=document){for(const el of root.querySelectorAll('[data-cv]')){const b=books.find(x=>x.id===el.dataset.cv);if(!b||!b.coverLocal||el.querySelector('img'))continue;
   const u=await coverSrc(b);if(u){const im=document.createElement('img');im.src=u;im.alt='';el.prepend(im)}}}
@@ -335,8 +344,8 @@ function nav(cur){return `<nav class="nav" aria-label="Ana menü">
 
 /* ================= KÜTÜPHANE ================= */
 let filt={q:'',f:'all'};
-function spinesHTML(list){const n=list.length;if(!n)return '<span class="emp">boş raf</span>';
-  return list.slice(0,26).map((b,i)=>{const s=b.id.length*7+i*37;return `<i class="${i===n-1&&n<26&&n>3?'lean':''}" style="background:${colOf(b.id)};height:${68+(s%30)}%;width:${8+((i*13+s)%8)}px"></i>`}).join('')+(n>26?`<span class="emp" style="margin:0 0 0 6px;flex:none">+${n-26}</span>`:'')}
+function spinesHTML(list){const n=list.length;if(!n)return '<span class="emp">boş raf</span>';const MAX=9;
+  return list.slice(0,MAX).map((b,i)=>{const s=b.id.length*7+i*37+b.title.length*3,col=colOf(b.id);return `<i class="${i===n-1&&n<MAX&&n>3?'lean':''}" style="background:${col};color:${textOn(col)};height:${80+(s%19)}%;width:${26+(s%7)}px"><span>${esc(b.title)}</span></i>`}).join('')+(n>MAX?`<span class="more">+${n-MAX}</span>`:'')}
 function caseHTML(c){const total=books.filter(b=>b.caseId===c.id&&placed(b)).length;
   return `<section class="bcase ${isLight(c.wood)?'light':''}" style="--wood:${c.wood}" aria-label="${esc(c.name)}">
    <div class="bc-top"><div><b>${esc(c.name)}</b> <span>· ${total} kitap</span></div><button class="bc-ed" data-editcase="${c.id}">Düzenle</button></div>
@@ -383,13 +392,13 @@ function shelfView(cid,sid){
   const un=cid==='yersiz',c=un?null:caseOf(cid);if(!un&&!c)return `<div class="view wrap"><div class="empty">Raf bulunamadı. <a href="#/">Kitaplığa dön</a></div></div>${nav('')}`;
   const s=un?null:c.shelves.find(x=>x.id===sid)||c.shelves[0];if(!un&&!s)return `<div class="view wrap"><div class="empty">Bu kitaplıkta raf yok. <a href="#/">Kitaplığa dön</a></div></div>${nav('')}`;
   const list=un?books.filter(b=>!placed(b)):onShelf(c.id,s.id);
-  const wood=un?'#2E2826':c.wood;
+  const wood=un?'#EED8B4':c.wood;
   return `<div class="view wrap">
    <div class="hd"><div style="display:flex;align-items:center;gap:12px"><a class="rb" href="#/" aria-label="Geri" style="background:var(--soft)">${ic('back')}</a>
     <div><p class="mute" style="margin:0;font-size:14px">${un?'Rafsız kitaplar':esc(c.name)}</p><h1 style="font-size:28px">${un?'Yerleştir':esc(s.name)}</h1></div></div>
     ${un?'':`<button class="btn sm" data-editcase="${c.id}">Düzenle</button>`}</div>
    ${un?'':`<nav class="tabs2" aria-label="Raflar">${c.shelves.map(x=>`<a href="#/raf/${c.id}/${x.id}" ${x.id===s.id?'aria-current="page"':''}>${esc(x.name)} · ${onShelf(c.id,x.id).length}</a>`).join('')}</nav>`}
-   ${list.length?`<div class="stage" style="--wood:${wood}"><div class="cf" id="cf" data-key="${un?'yersiz':c.id+'/'+s.id}">${list.map(b=>`<button class="cfi" data-id="${b.id}" aria-label="${esc(b.title)}">${coverHTML(b)}</button>`).join('')}</div>
+   ${list.length?`<div class="stage ${isLight(wood)?'light':''}" style="--wood:${wood}"><div class="cf" id="cf" data-key="${un?'yersiz':c.id+'/'+s.id}">${list.map(b=>`<button class="cfi" data-id="${b.id}" aria-label="${esc(b.title)}">${coverHTML(b)}</button>`).join('')}</div>
      <div class="cfnav"><button id="cfPrev" aria-label="Önceki">${ic('back')}</button><span id="cfCount"></span><button id="cfNext" aria-label="Sonraki">${ic('back').replace('M15 5l-7 7 7 7','M9 5l7 7-7 7')}</button></div><div style="height:16px"></div></div>
      <div class="cfinfo" id="cfInfo"></div>`:
      `<div class="empty" style="margin-top:16px">${un?'Bütün kitaplar rafında.':'Bu raf boş.'}</div>`}
@@ -434,7 +443,7 @@ function pickPlace(cur,onPick,{title='Nereye?',allowNone=true}={}){
   $('#pkX').onclick=close;const pn=$('#pkNone');if(pn)pn.onclick=()=>{close();onPick('','')};
   $('#pkNew').onclick=()=>caseEditor(null,()=>pickPlace(cur,onPick,{title,allowNone}))}
 /* ---- kitaplık düzenleyici ---- */
-function caseEditor(c,after){const isNew=!c;const d=c?JSON.parse(JSON.stringify(c)):{id:nid(),name:'',wood:'#5E3E28',shelves:newShelves(4)};
+function caseEditor(c,after){const isNew=!c;const d=c?JSON.parse(JSON.stringify(c)):{id:nid(),name:'',wood:'#E2B97F',shelves:newShelves(4)};
   const draw=()=>{const {box,close}=sheet(`<h2 style="font-size:24px">${isNew?'Yeni kitaplık':'Kitaplığı düzenle'}</h2>
     <label class="field" style="margin-top:14px"><span>Adı</span><input id="ceName" value="${esc(d.name)}" placeholder="ör. Salon, Çalışma odası, Yatak odası"></label>
     <div class="field" style="margin-top:14px"><span>Rengi</span><div class="woods">${WOODS.map(([n,w])=>`<button style="background:${w}" data-w="${w}" aria-label="${n}" aria-pressed="${d.wood===w}"></button>`).join('')}</div></div>
