@@ -166,6 +166,15 @@ a{color:var(--wine)}
 .tabs2{display:flex;gap:8px;overflow-x:auto;margin:12px -18px 0;padding:0 18px 4px;scrollbar-width:none}
 .tabs2 a{flex:none;height:40px;padding:0 16px;border-radius:20px;border:1px solid var(--line);display:flex;align-items:center;font-weight:600;font-size:15px;color:var(--ink2);text-decoration:none;background:#fff}
 .tabs2 a[aria-current=page]{background:var(--ink);border-color:var(--ink);color:#fff}
+/* ana sayfa: küçük plak dizisi */
+.mstage{position:relative;margin:6px -6px 0;border-radius:14px;background:color-mix(in srgb,var(--wood) 82%,#000 6%);overflow:hidden;padding:4px 0 6px}
+.mstage::after{content:"";position:absolute;left:0;right:0;bottom:36px;height:7px;background:var(--wood);filter:brightness(.88);box-shadow:0 3px 6px rgba(0,0,0,.25)}
+.mcf{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;perspective:600px;padding:12px calc(50% - 40px) 43px;scrollbar-width:none;-webkit-overflow-scrolling:touch}
+.mcf::-webkit-scrollbar{display:none}
+.mcf .cfi{width:80px;margin:0 -16px}
+.mcf .cfi .cv{box-shadow:0 10px 16px -8px rgba(0,0,0,.6);-webkit-box-reflect:below 3px linear-gradient(transparent 74%,rgba(255,255,255,.2))}
+.mcf .cv .ph b{font-size:11px}.mcf .cv .ph span{font-size:9px}.mcf .flag{display:none}
+.mcap{position:absolute;left:12px;right:12px;bottom:8px;text-align:center;font-size:13px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;z-index:2;color:inherit}
 /* çoklu seçim işareti */
 .bk .mpk{position:absolute;top:6px;right:6px;width:28px;height:28px;border-radius:14px;border:2px solid #fff;background:rgba(0,0,0,.35);box-shadow:0 1px 4px rgba(0,0,0,.4);z-index:3}
 .selbar{position:fixed;left:12px;right:12px;bottom:calc(12px + var(--safe-b));min-height:68px;border-radius:26px;background:var(--ink);color:#fff;display:flex;align-items:center;gap:8px;padding:8px 10px 8px 16px;z-index:40;max-width:560px;margin:0 auto;box-shadow:0 10px 30px rgba(0,0,0,.25)}
@@ -426,7 +435,7 @@ function caseHTML(c){const total=books.filter(b=>b.caseId===c.id&&placed(b)).len
   const full=c.shelves.filter(s=>onShelf(c.id,s.id).length),emp=c.shelves.filter(s=>!onShelf(c.id,s.id).length);
   return `<section class="bcase ${isLight(c.wood)?'light':''}" style="--wood:${c.wood}" aria-label="${esc(c.name)}">
    <div class="bc-top"><div><b>${esc(c.name)}</b> <span>· ${total} kitap</span></div><button class="bc-ed" data-editcase="${c.id}">Düzenle</button></div>
-   ${full.map(s=>{const l=onShelf(c.id,s.id),k=c.id+'/'+s.id;return `<a class="plab" href="#/raf/${k}"><span>${esc(s.name)}</span><span>${l.length} kitap ›</span></a><div class="plank"><div class="spines ${l.length>12?'many':''}">${spinesHTML(l,k)}</div></div>`}).join('')}
+   ${full.map(s=>{const l=onShelf(c.id,s.id),k=c.id+'/'+s.id;return `<a class="plab" href="#/raf/${k}"><span>${esc(s.name)}</span><span>${l.length} kitap ›</span></a><div class="mstage"><div class="mcf" data-key="${k}">${l.map(b=>`<button class="cfi" data-id="${b.id}" aria-label="${esc(b.title)}">${coverHTML(b)}</button>`).join('')}</div><div class="mcap"></div></div>`}).join('')}
    ${full.length?'':'<p style="margin:10px 4px 4px;font-size:14px;opacity:.8">Bu kitaplıkta henüz kitap yok.</p>'}
    ${emp.length?`<a class="plab" href="#/raf/${c.id}/${emp[0].id}" style="opacity:.75;font-weight:600;padding-bottom:6px"><span>+ ${emp.length} boş raf</span><span>kitap ekle ›</span></a>`:''}
   </section>`}
@@ -458,6 +467,14 @@ function libList(){
   libShown=r;g.classList.toggle('selecting',!!gsel);
   g.innerHTML=r.length?r.map(b=>`<a class="bk ${gsel&&gsel.has(b.id)?'on':''}" href="#/kitap/${b.id}" data-id="${b.id}">${coverHTML(b)}${gsel?'<span class="mpk" aria-hidden="true"></span>':''}<span class="t">${esc(b.title)}</span><span class="a">${esc(b.author)}</span></a>`).join(''):'<div class="empty" style="grid-column:1/-1">Bu aramaya uyan kitap yok.</div>';
   hydrateCovers(g);selPaint()}
+function miniFlows(){document.querySelectorAll('.mcf').forEach(cf=>{const items=[...cf.querySelectorAll('.cfi')];if(!items.length)return;const cap=cf.parentElement.querySelector('.mcap');let cur=-1,raf=0;
+  const upd=()=>{raf=0;const r=cf.getBoundingClientRect(),mid=r.left+r.width/2;let best=0,bd=1e9;
+    items.forEach((it,i)=>{const ir=it.getBoundingClientRect(),cx=ir.left+ir.width/2,o=(cx-mid)/(ir.width*.75),a=Math.max(-1,Math.min(1,o)),ao=Math.min(Math.abs(o),3);
+      it.style.transform=`translateZ(${-ao*60}px) rotateY(${-a*55}deg)`;it.style.zIndex=String(200-Math.round(ao*20));if(Math.abs(cx-mid)<bd){bd=Math.abs(cx-mid);best=i}});
+    if(best!==cur){cur=best;const b=books.find(x=>x.id===items[best].dataset.id);if(cap&&b)cap.textContent=b.title+(b.author?' · '+b.author:'')}};
+  cf.addEventListener('scroll',()=>{if(!raf)raf=requestAnimationFrame(upd)},{passive:true});
+  items.forEach((it,i)=>it.onclick=()=>{if(i===cur){cfPos[cf.dataset.key]=i;location.hash='#/raf/'+cf.dataset.key}else cf.scrollTo({left:it.offsetLeft-(cf.clientWidth-it.offsetWidth)/2,behavior:'smooth'})});
+  const st=Math.min(cfPos[cf.dataset.key]??Math.min(2,items.length-1),items.length-1),i0=items[st];cf.scrollLeft=i0.offsetLeft-(cf.clientWidth-i0.offsetWidth)/2;upd()})}
 let gsel=null,libShown=[];
 function selPaint(){const bar=$('#selBar');if(!bar)return;bar.hidden=!gsel;const nv=document.querySelector('.nav');if(nv)nv.style.visibility=gsel?'hidden':'';if(!gsel)return;
   const n=gsel.size;$('#selN').textContent=n?n+' seçildi':'Kitap seçin';$('#selMove').disabled=!n;$('#selDel').disabled=!n;
@@ -478,7 +495,7 @@ function gridBind(){const g=$('#grid');if(!g)return;let t=0,longed=false,sx=0,sy
   $('#selMove').onclick=()=>{const ids=[...gsel];pickPlace(null,(nc,ns)=>{gsel=null;moveMany(ids,nc,ns)},{title:ids.length+' kitap nereye?',allowNone:true})};
   $('#selDel').onclick=async()=>{const ids=[...gsel];const ok=await deleteMany(ids);if(ok)gsel=null;render()}}
 function libBind(){
-  libList();hydrateCovers();gridBind();
+  libList();hydrateCovers();gridBind();miniFlows();
   const q=$('#q');if(q)q.oninput=()=>{const was=!!filt.q;filt.q=q.value;if(was!==!!filt.q){const pos=q.selectionStart;render();const nq=$('#q');nq.focus();nq.setSelectionRange(pos,pos)}else libList()};
   document.querySelectorAll('[data-f]').forEach(b=>b.onclick=()=>{filt.f=b.dataset.f;render()});
   document.querySelectorAll('[data-editcase]').forEach(b=>b.onclick=()=>caseEditor(caseOf(b.dataset.editcase)));
