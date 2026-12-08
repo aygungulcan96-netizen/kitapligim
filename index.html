@@ -173,8 +173,10 @@ a{color:var(--wine)}
 .mcf::-webkit-scrollbar{display:none}
 .mcf .cfi{width:80px;margin:0 -16px;transition:none;will-change:transform}
 .mcf.spine .cfi{margin:0 calc((var(--w) - 80px)/2)}.mcf.spine .cfi .cv{pointer-events:none}
-.msp.img{background-color:var(--c);background-size:auto 100%;background-position:left center;color:#fff}
-.msp.img::before,.msp.img::after{display:none}
+.msp.img{background:var(--c);color:#fff}
+.msp.img::before{content:"";position:absolute;inset:-14px;height:auto;top:-14px;bottom:-14px;background:var(--img) center/cover;filter:blur(9px) saturate(1.35) brightness(.82)}
+.msp.img::after{content:"";position:absolute;inset:0;top:0;bottom:0;height:auto;background:linear-gradient(90deg,rgba(0,0,0,.35),rgba(255,255,255,.12) 40%,rgba(0,0,0,.3))}
+.msp>span{position:relative;z-index:1}
 .msp.img>span{text-shadow:0 1px 2px rgba(0,0,0,.9),0 0 6px rgba(0,0,0,.6)}
 .mcf .cfi .cv{backface-visibility:hidden;-webkit-backface-visibility:hidden}
 .msp{position:absolute;left:0;top:0;bottom:0;width:var(--w);transform-origin:left center;transform:rotateY(90deg);display:flex;align-items:center;justify-content:center;overflow:hidden;border-radius:2px;
@@ -446,7 +448,7 @@ function caseHTML(c){const total=books.filter(b=>b.caseId===c.id&&placed(b)).len
   const full=c.shelves.filter(s=>onShelf(c.id,s.id).length),emp=c.shelves.filter(s=>!onShelf(c.id,s.id).length);
   return `<section class="bcase ${isLight(c.wood)?'light':''}" style="--wood:${c.wood}" aria-label="${esc(c.name)}">
    <div class="bc-top"><div><b>${esc(c.name)}</b> <span>· ${total} kitap</span></div><button class="bc-ed" data-editcase="${c.id}">Düzenle</button></div>
-   ${full.map(s=>{const l=onShelf(c.id,s.id),k=c.id+'/'+s.id;return `<a class="plab" href="#/raf/${k}"><span>${esc(s.name)}</span><span>${l.length} kitap ›</span></a><div class="mstage"><div class="mcf" data-key="${k}">${l.map(b=>{const col=colOf(b.id),w=15+(b.id.length*7+b.title.length*3)%6;return `<button class="cfi" data-id="${b.id}" data-w="${w}" style="--w:${w}px;--c:${col}" aria-label="${esc(b.title)}">${coverHTML(b)}<span class="msp${b.coverUrl&&!b.coverLocal?' img':''}" style="color:${textOn(col)}${b.coverUrl&&!b.coverLocal?`;background-image:linear-gradient(90deg,rgba(0,0,0,.45),rgba(0,0,0,.1) 45%,rgba(0,0,0,.4)),url('${esc(b.coverUrl).replace(/'/g,'%27')}')`:''}" aria-hidden="true"><span>${esc(b.title)}</span></span></button>`}).join('')}</div><div class="mcap"></div><div class="mhint">kitapları açmak için dokunun</div></div>`}).join('')}
+   ${full.map(s=>{const l=onShelf(c.id,s.id),k=c.id+'/'+s.id;return `<a class="plab" href="#/raf/${k}"><span>${esc(s.name)}</span><span>${l.length} kitap ›</span></a><div class="mstage"><div class="mcf" data-key="${k}">${l.map(b=>{const col=colOf(b.id),w=15+(b.id.length*7+b.title.length*3)%6;return `<button class="cfi" data-id="${b.id}" data-w="${w}" style="--w:${w}px;--c:${col}" aria-label="${esc(b.title)}">${coverHTML(b)}<span class="msp${b.coverUrl&&!b.coverLocal?' img':''}" style="color:${textOn(col)}${b.coverUrl&&!b.coverLocal?`;--img:url('${esc(b.coverUrl).replace(/'/g,'%27')}')`:''}" aria-hidden="true"><span>${esc(b.title)}</span></span></button>`}).join('')}</div><div class="mcap"></div><div class="mhint">kitapları açmak için dokunun</div></div>`}).join('')}
    ${full.length?'':'<p style="margin:10px 4px 4px;font-size:14px;opacity:.8">Bu kitaplıkta henüz kitap yok.</p>'}
    ${emp.length?`<a class="plab" href="#/raf/${c.id}/${emp[0].id}" style="opacity:.75;font-weight:600;padding-bottom:6px"><span>+ ${emp.length} boş raf</span><span>kitap ekle ›</span></a>`:''}
   </section>`}
@@ -481,7 +483,7 @@ function libList(){
 const flowOpen=new Set();
 function miniFlows(){document.querySelectorAll('.mcf').forEach(cf=>{const items=[...cf.querySelectorAll('.cfi')];if(!items.length)return;const st=cf.parentElement,cap=st.querySelector('.mcap'),key=cf.dataset.key;
   let open=flowOpen.has(key),cur=-1,raf=0,busy=false;const D=720,EZ='cubic-bezier(.22,.9,.25,1)',SP='translateX(0px) translateZ(-40px) rotateY(90deg)';
-  items.forEach(async it=>{const b=books.find(x=>x.id===it.dataset.id);if(b&&b.coverLocal){const u=await coverSrc(b);const m=it.querySelector('.msp');if(u&&m){m.classList.add('img');m.style.backgroundImage=`linear-gradient(90deg,rgba(0,0,0,.45),rgba(0,0,0,.1) 45%,rgba(0,0,0,.4)),url('${u}')`}}});
+  items.forEach(async it=>{const b=books.find(x=>x.id===it.dataset.id);if(b&&b.coverLocal){const u=await coverSrc(b);const m=it.querySelector('.msp');if(u&&m){m.classList.add('img');m.style.setProperty('--img',`url('${u}')`)}}});
   const cx=it=>{const r=it.getBoundingClientRect();return r.left+r.width/2};
   const mid=()=>{const r=cf.getBoundingClientRect();return r.left+r.width/2};
   const center=it=>it.offsetLeft-(cf.clientWidth-it.offsetWidth)/2;
