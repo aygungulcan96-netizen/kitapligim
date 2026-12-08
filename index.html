@@ -473,7 +473,7 @@ function miniFlows(){document.querySelectorAll('.mcf').forEach(cf=>{const items=
       it.style.transform=`translateZ(${-ao*60}px) rotateY(${-a*55}deg)`;it.style.zIndex=String(200-Math.round(ao*20));if(Math.abs(cx-mid)<bd){bd=Math.abs(cx-mid);best=i}});
     if(best!==cur){cur=best;const b=books.find(x=>x.id===items[best].dataset.id);if(cap&&b)cap.textContent=b.title+(b.author?' · '+b.author:'')}};
   cf.addEventListener('scroll',()=>{if(!raf)raf=requestAnimationFrame(upd)},{passive:true});
-  items.forEach((it,i)=>it.onclick=()=>{if(i===cur){cfPos[cf.dataset.key]=i;location.hash='#/raf/'+cf.dataset.key}else cf.scrollTo({left:it.offsetLeft-(cf.clientWidth-it.offsetWidth)/2,behavior:'smooth'})});
+  items.forEach((it,i)=>it.onclick=()=>{if(i===cur){cfPos[cf.dataset.key]=i;location.hash='#/kitap/'+it.dataset.id}else cf.scrollTo({left:it.offsetLeft-(cf.clientWidth-it.offsetWidth)/2,behavior:'smooth'})});
   const st=Math.min(cfPos[cf.dataset.key]??Math.min(2,items.length-1),items.length-1),i0=items[st];cf.scrollLeft=i0.offsetLeft-(cf.clientWidth-i0.offsetWidth)/2;upd()})}
 let gsel=null,libShown=[];
 function selPaint(){const bar=$('#selBar');if(!bar)return;bar.hidden=!gsel;const nv=document.querySelector('.nav');if(nv)nv.style.visibility=gsel?'hidden':'';if(!gsel)return;
