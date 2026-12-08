@@ -226,6 +226,8 @@ a{color:var(--wine)}
 /* ================= yardımcılar ================= */
 const $=s=>document.querySelector(s);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const NOTE_RX=/\s*[(\[][^)\]]*?(okun|yazıyor|yazıyo|yazılı|yazili|sırt|üstte|altta|görün|kısm|muhtemel|belirsiz|tahmin|seçilm|net değil|net degil|silik)[^)\]]*(?:[)\]]|$)/gi;
+const cleanTitle=t=>String(t||'').replace(NOTE_RX,'').replace(/\s+/g,' ').replace(/[\s,;:–-]+$/,'').trim();
 const norm=s=>String(s||'').toLocaleLowerCase('tr').normalize('NFD').replace(/[̀-ͯ]/g,'').replace(/[^a-z0-9ı ]+/g,' ').replace(/\s+/g,' ').trim();
 const keyOf=b=>norm(b.title)+'|'+norm(b.author);
 const pad=n=>String(n).padStart(2,'0');
@@ -385,7 +387,8 @@ const P_SHELF=`Bu fotoğraf bir ev kitaplığının rafını gösteriyor. Sırt�
 Her kitap için sırtta yazanı oku: kitap adı, yazar, varsa yayınevi. Kitaplar Türkçe, İngilizce, Fransızca veya başka dillerde olabilir; Türkçe karakterleri (ç, ğ, ı, İ, ö, ş, ü) doğru yaz.
 - Büyük harfle yazılmış başlıkları normal başlık yazımına çevir.
 - Yazar sırtta okunmuyor ama kitabı kesin tanıyorsan yazarı ekle ve "tahmin": true yap.
-- Başlığını hiç okuyamadığın kitabı listeye HİÇ ekleme; parantez içinde açıklama ya da "başlık okunmuyor" gibi yer tutucu yazma. Kısmen okunuyorsa yalnızca okunan kelimeleri yaz ve "emin": "dusuk" ver.
+- "baslik" alanına YALNIZCA kitabın adını yaz. Başlığa ya da yazara asla not, açıklama, parantez, tırnak ekleme; "sırtta … yazıyor", "üstte/altta", "bir kısmı okunuyor", "muhtemelen" gibi ifadeler kullanma. Okuma güçlüğünü yalnızca "emin": "dusuk" ile belirt.
+- Başlığını hiç okuyamadığın kitabı listeye HİÇ ekleme. Kısmen okunuyorsa yalnızca okunan kelimeleri yaz.
 Sonucu sonuc aracıyla döndür, şu alanlarla: {"kitaplar":[{"baslik":"","yazar":"","yayinevi":"","emin":"yuksek|orta|dusuk","tahmin":false}]}`;
 const P_ONE=`Bu fotoğrafların hepsi TEK bir kitaba ait: kapak, künye sayfası, arka kapak veya barkod olabilir.
 Fotoğraflarda GÖRDÜĞÜN bilgileri yaz: kitap adı, yazar, orijinal adı (çeviri ise), çevirmen, yayınevi, bu baskının yılı, baskı numarası, sayfa sayısı, ISBN (yalnızca rakam ve X), dil.
@@ -416,9 +419,12 @@ let filt={q:'',f:'all'};
 function spinesHTML(list,key){const n=list.length;if(!n)return '<span class="emp">boş raf — kitap eklemek için rafın adına dokunun</span>';
   return list.map((b,i)=>{const s=b.id.length*7+i*37+b.title.length*3,col=colOf(b.id);return `<a href="#/raf/${key}" data-k="${key}" data-i="${i}" class="sp${i===n-1&&n>3?' lean':''}" style="--c:${col};color:${textOn(col)};height:${78+(s%20)}%;width:${19+(s%5)}px" aria-label="${esc(b.title)}"><span>${esc(b.title)}</span></a>`}).join('')}
 function caseHTML(c){const total=books.filter(b=>b.caseId===c.id&&placed(b)).length;
+  const full=c.shelves.filter(s=>onShelf(c.id,s.id).length),emp=c.shelves.filter(s=>!onShelf(c.id,s.id).length);
   return `<section class="bcase ${isLight(c.wood)?'light':''}" style="--wood:${c.wood}" aria-label="${esc(c.name)}">
    <div class="bc-top"><div><b>${esc(c.name)}</b> <span>· ${total} kitap</span></div><button class="bc-ed" data-editcase="${c.id}">Düzenle</button></div>
-   ${c.shelves.map(s=>{const l=onShelf(c.id,s.id),k=c.id+'/'+s.id;return `<a class="plab" href="#/raf/${k}"><span>${esc(s.name)}</span><span>${l.length} kitap ›</span></a><div class="plank"><div class="spines ${l.length>12?'many':''}">${spinesHTML(l,k)}</div></div>`}).join('')}
+   ${full.map(s=>{const l=onShelf(c.id,s.id),k=c.id+'/'+s.id;return `<a class="plab" href="#/raf/${k}"><span>${esc(s.name)}</span><span>${l.length} kitap ›</span></a><div class="plank"><div class="spines ${l.length>12?'many':''}">${spinesHTML(l,k)}</div></div>`}).join('')}
+   ${full.length?'':'<p style="margin:10px 4px 4px;font-size:14px;opacity:.8">Bu kitaplıkta henüz kitap yok.</p>'}
+   ${emp.length?`<a class="plab" href="#/raf/${c.id}/${emp[0].id}" style="opacity:.75;font-weight:600;padding-bottom:6px"><span>+ ${emp.length} boş raf</span><span>kitap ekle ›</span></a>`:''}
   </section>`}
 function libView(){
   const n=books.length,read=books.filter(b=>b.read).length,late=books.filter(b=>b.loan&&b.loan.due&&days(b.loan.due)>0).length,loaned=books.filter(b=>b.loan).length;
@@ -474,7 +480,7 @@ function shelfView(cid,sid){
      <div class="cfinfo" id="cfInfo"></div>`:
      `<div class="empty" style="margin-top:16px">${un?'Bütün kitaplar rafında.':'Bu raf boş.'}</div>`}
    ${list.length?`<button class="btn" id="webShelf" style="width:100%;margin-top:16px">${ic('globe',20)}${(()=>{const m=list.filter(needsWeb).length;return m?'Bu raftaki '+m+' kitabın eksiklerini internetten tamamla':'Bu raftaki bilgiler tam — yine de tara'})()}</button>`:''}
-   ${list.length?`<button class="btn ${un?'pri':''}" id="multiBtn" style="width:100%;margin-top:12px">${ic('check',20)}${un?'Çoklu seç ve rafa koy':'Çoklu seç ve taşı'}</button>`:''}
+   ${list.length?`<button class="btn ${un?'pri':''}" id="multiBtn" style="width:100%;margin-top:12px">${ic('check',20)}${un?'Çoklu seç ve rafa koy':'Çoklu seç ve taşı'}</button><button class="btn" id="multiDel" style="width:100%;margin-top:12px;color:var(--wine)">${ic('check',20)}Çoklu seç ve sil</button>`:''}
    ${un?'':`<div class="acts" style="margin-top:12px"><button class="btn pri" id="addHere">${ic('scan',20)}Bu rafa kitap ekle</button><button class="btn" id="moveHere">${ic('plus',20)}Rafsızlardan ekle</button></div>`}
   </div>${nav('lib')}`}
 function shelfBind(cid,sid){
@@ -488,6 +494,8 @@ function shelfBind(cid,sid){
   const mb=$('#multiBtn');if(mb)mb.onclick=()=>{const un=cid==='yersiz';const list=un?books.filter(b=>!placed(b)):onShelf(c.id,s.id);
     multiPick(list,{title:un?'Rafa koyulacakları seçin':s.name+' — taşınacakları seçin',hint:'Kitaplara dokunun ya da “Tümünü seç”e basın.',action:n=>n?n+' kitap seçildi — raf seç':'Kitap seçin',
       onDone:ids=>pickPlace(null,(nc,ns)=>moveMany(ids,nc,ns),{title:ids.length+' kitap nereye?',allowNone:!un})})};
+  const md=$('#multiDel');if(md)md.onclick=()=>{const un=cid==='yersiz';const list=un?books.filter(b=>!placed(b)):onShelf(c.id,s.id);
+    multiPick(list,{title:'Silinecek kitapları seçin',hint:'Kitaplara dokunun ya da “Tümünü seç”e basın. Silmeden sonra “Geri al” ile dönebilirsiniz.',action:n=>n?n+' kitabı sil':'Kitap seçin',onDone:ids=>deleteMany(ids)})};
   const cf=$('#cf');if(!cf)return;const all=[...cf.querySelectorAll('.cfi')];let items=all,cur=-1,raf=0;
   const hay=new Map(all.map(it=>{const b=books.find(x=>x.id===it.dataset.id)||{};return[it,norm([b.title,b.author,b.isbn,b.publisher].filter(Boolean).join(' '))]}));
   const show=i=>{const b=books.find(x=>x.id===items[i].dataset.id);if(!b)return;if(items===all)cfPos[cf.dataset.key]=i;$('#cfCount').textContent=(i+1)+' / '+items.length;
@@ -555,6 +563,9 @@ function multiPick(list,{title,hint,action,onDone}){const sel=new Set();
   box.querySelectorAll('[data-pick]').forEach(b=>b.onclick=()=>{const id=b.dataset.pick;sel.has(id)?sel.delete(id):sel.add(id);paint()});
   $('#mpAll').onclick=()=>{if(sel.size===list.length)sel.clear();else list.forEach(b=>sel.add(b.id));paint()};
   $('#mpX').onclick=close;$('#mpOk').onclick=()=>{const ids=[...sel];close();onDone(ids)}}
+async function deleteMany(ids){if(!ids.length)return;if(!confirm(ids.length+' kitap kataloğdan silinsin mi?'))return;
+  const olds=[];for(const id of ids){const b=books.find(x=>x.id===id);if(!b)continue;olds.push([JSON.parse(JSON.stringify(b)),b.coverLocal?await coverGet(id).catch(()=>null):null]);await remove(id)}
+  render();toast(olds.length+' kitap silindi',async()=>{for(const [o,bl] of olds){await save(o);if(bl)await coverPut(o.id,bl)}toast(olds.length+' kitap geri getirildi');render()})}
 async function moveMany(ids,c,s){for(const id of ids){const cp=JSON.parse(JSON.stringify(books.find(x=>x.id===id)));setLoc(cp,c,s);await save(cp)}
   toast(ids.length+' kitap '+(c?locName(c,s)+' rafına kondu':'rafsız bırakıldı'));render()}
 /* ---- rafsızlardan seçip ekle ---- */
@@ -627,7 +638,7 @@ async function scanShelf(files){
     try{const img=await shrink(f,1600);step(1);
       const v=await claudeStream(P_SHELF,[img],'shelf',acc=>{for(const m of acc.matchAll(/"baslik"\s*:\s*"((?:[^"\\]|\\.)*)"/g)){let t=m[1];try{t=JSON.parse('"'+t+'"')}catch(e){}t=t.trim();if(t&&!seen.has(t)&&!/^[(\[]|okunmuyor|okunamad/i.test(t)){seen.add(t);const s=document.createElement('span');s.textContent=t;live.append(s);sec.textContent=seen.size+' kitap · '+Math.round((Date.now()-t0)/1000)+' sn'}}});
       step(2);const have=new Set(books.map(keyOf)),inP=new Set(pending.map(keyOf));let added=0;
-      for(const x of (v.kitaplar||[])){const p={id:nid(),title:String(x.baslik||'').trim(),author:String(x.yazar||'').trim(),publisher:String(x.yayinevi||'').trim(),loc:L,low:x.emin==='dusuk',guess:!!x.tahmin};
+      for(const x of (v.kitaplar||[])){const p={id:nid(),title:cleanTitle(x.baslik),author:cleanTitle(x.yazar),publisher:String(x.yayinevi||'').trim(),loc:L,low:x.emin==='dusuk',guess:!!x.tahmin};
         if(!p.title||/^[(\[]|okunmuyor|okunamad|belirsiz|bilinmiyor/i.test(p.title)||inP.has(keyOf(p)))continue;inP.add(keyOf(p));p.dup=have.has(keyOf(p));p.sel=!p.dup;pending.push(p);added++}
       step(3);job.classList.add('done');bar.style.width='100%';st[2].textContent=added?added+' kitap bulundu — aşağıda kontrol edin':'Bu fotoğrafta kitap okunamadı';st[2].className=added?'ok':'bad';
       renderReview();if(added){const r=$('#review');if(r)setTimeout(()=>r.scrollIntoView({behavior:'smooth',block:'start'}),300)}
@@ -780,6 +791,7 @@ function setView(){const key=setting('key');
    <label style="display:flex;gap:12px;align-items:flex-start;margin:0 0 12px;font-size:15px"><input type="checkbox" id="aiCov" ${setting('aiCovers')==='1'?'checked':''} ${setting('key')?'':'disabled'} style="width:24px;height:24px;accent-color:var(--wine);flex:none;margin:0">
     <span>Bulunamayanları <b>Claude ile internette de ara</b> (Kitapyurdu, idefix, D&amp;R…). Claude API anahtarınızı kullanır; web araması ücretlidir. Yeni eklenen kitaplarda da otomatik çalışır.${setting('key')?'':' <span class="err">Önce anahtarı girin.</span>'}</span></label>
    <button class="btn sm" id="bulk">${ic('globe',18)}Kapakları ve eksikleri bul (${books.filter(b=>!b.isbn||(!b.coverUrl&&!b.coverLocal)).length})</button><div class="prog" id="bulkProg" hidden><i style="width:0"></i></div></div>
+  ${(()=>{const n=books.filter(b=>cleanTitle(b.title)!==b.title||cleanTitle(b.author)!==(b.author||'')).length;return n?`<div class="card box"><h3>Başlıklardaki okuma notları</h3><p class="mute" style="margin:0 0 10px;font-size:15px"><b>${n}</b> kitabın adına ya da yazarına tarama sırasında “(sırtın bir kısmı okunuyor)” gibi notlar karışmış. Bu notları siler, gerisine dokunmaz.</p><button class="btn sm" id="cleanT">Notları temizle (${n})</button></div>`:''})()}
   <div class="card box"><h3>Yedek</h3><p class="mute" style="margin:0 0 10px;font-size:15px">Kitaplık yalnızca bu telefonda durur. Ara sıra yedek alın; telefon değiştirirken yedeği yükleyin.</p>
    <div class="acts" style="justify-content:flex-start"><button class="btn sm" id="exp">Yedeği indir</button><button class="btn sm" id="imp">Yedekten yükle</button></div><p id="impMsg" style="margin:10px 0 0"></p></div>
   <p class="mute" style="font-size:13px;margin-top:18px">${books.length} kitap · Kitaplığım</p></div>${nav('set')}`}
@@ -789,6 +801,7 @@ function setBind(){
   const ac=$('#aiCov');if(ac)ac.onchange=()=>setting('aiCovers',ac.checked?'1':'0');
   $('#bulk').onclick=async()=>{const list=books.filter(b=>!b.isbn||(!b.coverUrl&&!b.coverLocal));if(!list.length){toast('Eksik bilgili kitap yok');return}
     $('#bulk').disabled=true;$('#bulkProg').hidden=false;await enrichMany(list,p=>{const el=$('#bulkProg i');if(el)el.style.width=Math.round(p.done/p.total*100)+'%'});render()};
+  const ct=$('#cleanT');if(ct)ct.onclick=async()=>{let n=0;for(const b of books){const t=cleanTitle(b.title),a=cleanTitle(b.author);if((t&&t!==b.title)||a!==(b.author||'')){const c=JSON.parse(JSON.stringify(b));if(t)c.title=t;c.author=a;await save(c);n++}}toast(n+' kitabın adı temizlendi');render()};
   $('#exp').onclick=exportAll;$('#imp').onclick=()=>$('#fileImport').click()}
 async function exportAll(){const out=[];for(const b of books){const o={...b};if(b.coverLocal){const bl=await coverGet(b.id);if(bl)o.coverData='data:image/jpeg;base64,'+await b64(bl)}out.push(o)}
   const blob=new Blob([JSON.stringify({app:'kitapligim',v:2,exported:new Date().toISOString(),places,books:out},null,1)],{type:'application/json'});
