@@ -168,6 +168,10 @@ a{color:var(--wine)}
 .tabs2 a[aria-current=page]{background:var(--ink);border-color:var(--ink);color:#fff}
 /* çoklu seçim işareti */
 .bk .mpk{position:absolute;top:6px;right:6px;width:28px;height:28px;border-radius:14px;border:2px solid #fff;background:rgba(0,0,0,.35);box-shadow:0 1px 4px rgba(0,0,0,.4);z-index:3}
+.selbar{position:fixed;left:12px;right:12px;bottom:calc(12px + var(--safe-b));min-height:68px;border-radius:26px;background:var(--ink);color:#fff;display:flex;align-items:center;gap:8px;padding:8px 10px 8px 16px;z-index:40;max-width:560px;margin:0 auto;box-shadow:0 10px 30px rgba(0,0,0,.25)}
+.selbar[hidden]{display:none}.selbar b{flex:1;font-size:16px}.selbar button{all:unset;cursor:pointer;min-height:48px;padding:0 14px;border-radius:24px;font-weight:700;font-size:15px;display:flex;align-items:center;justify-content:center;background:rgba(255,255,255,.12)}
+.selbar button.del{background:#C0392B}.selbar button[disabled]{opacity:.4;pointer-events:none}.selbar .x{min-width:48px;padding:0;font-size:22px}
+#grid.selecting .bk{position:relative}#grid .bk{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none}
 .bk.on .cv{outline:4px solid var(--wine);outline-offset:2px}.bk.on .mpk{background:var(--wine)}
 .bk.on .mpk::after{content:"";position:absolute;left:8px;top:3px;width:7px;height:13px;border:solid #fff;border-width:0 3px 3px 0;transform:rotate(45deg)}
 /* yer seçici */
@@ -443,7 +447,7 @@ function libView(){
   ${browsing?`<div id="cases">${places.map(caseHTML).join('')}</div>
    ${un.length?`<a class="card unplaced" href="#/raf/yersiz">${un.slice(0,3).map(b=>`<div style="width:34px;flex:none">${coverHTML(b)}</div>`).join('')}<div style="flex:1"><b>${un.length} kitap rafa yerleştirilmemiş</b><div class="mute" style="font-size:14px">Dokunun, tek tek kaydırıp rafına koyun</div></div>${ic('back',20).replace('M15 5l-7 7 7 7','M9 5l7 7-7 7')}</a>`:''}
    <button class="btn addcase" id="addCase">${ic('plus',20)}Yeni kitaplık</button>`:''}
-  ${n?`<div class="sec"><h2>${browsing?'Tüm kitaplar':'Sonuçlar'}</h2><span class="mute" id="cnt" style="font-size:14px"></span></div><div class="grid" id="grid"></div>`:''}
+  ${n?`<div class="sec"><h2>${browsing?'Tüm kitaplar':'Sonuçlar'}</h2><span style="display:flex;align-items:center;gap:10px"><span class="mute" id="cnt" style="font-size:14px"></span><button class="btn sm" id="selStart" style="min-height:40px">Seç</button></span></div><p class="mute" style="margin:-4px 0 10px;font-size:13px">İpucu: bir kitaba uzun basarak da seçmeye başlayabilirsiniz.</p><div class="grid" id="grid"></div><div class="selbar" id="selBar" hidden><b id="selN"></b><button id="selAll">Tümü</button><button id="selMove">Taşı</button><button id="selDel" class="del">Sil</button><button id="selX" class="x" aria-label="Seçimi bitir">✕</button></div>`:''}
   </div>${nav('lib')}`}
 function libList(){
   const q=norm(filt.q);
@@ -451,10 +455,30 @@ function libList(){
     &&(filt.f==='all'||(filt.f==='read'&&b.read)||(filt.f==='unread'&&!b.read)||(filt.f==='loan'&&b.loan)||(filt.f==='bare'&&(!b.isbn||(!b.coverUrl&&!b.coverLocal)))));
   r.sort((a,b)=>(b.added||'').localeCompare(a.added||'')||a.title.localeCompare(b.title,'tr'));
   const g=$('#grid');if(!g)return;$('#cnt').textContent=r.length===books.length?r.length+' kitap':r.length+' / '+books.length;
-  g.innerHTML=r.length?r.map(b=>`<a class="bk" href="#/kitap/${b.id}">${coverHTML(b)}<span class="t">${esc(b.title)}</span><span class="a">${esc(b.author)}</span></a>`).join(''):'<div class="empty" style="grid-column:1/-1">Bu aramaya uyan kitap yok.</div>';
-  hydrateCovers(g)}
+  libShown=r;g.classList.toggle('selecting',!!gsel);
+  g.innerHTML=r.length?r.map(b=>`<a class="bk ${gsel&&gsel.has(b.id)?'on':''}" href="#/kitap/${b.id}" data-id="${b.id}">${coverHTML(b)}${gsel?'<span class="mpk" aria-hidden="true"></span>':''}<span class="t">${esc(b.title)}</span><span class="a">${esc(b.author)}</span></a>`).join(''):'<div class="empty" style="grid-column:1/-1">Bu aramaya uyan kitap yok.</div>';
+  hydrateCovers(g);selPaint()}
+let gsel=null,libShown=[];
+function selPaint(){const bar=$('#selBar');if(!bar)return;bar.hidden=!gsel;const nv=document.querySelector('.nav');if(nv)nv.style.visibility=gsel?'hidden':'';if(!gsel)return;
+  const n=gsel.size;$('#selN').textContent=n?n+' seçildi':'Kitap seçin';$('#selMove').disabled=!n;$('#selDel').disabled=!n;
+  $('#selAll').textContent=libShown.length&&libShown.every(b=>gsel.has(b.id))?'Hiçbiri':'Tümü'}
+function selSet(on){gsel=on?(gsel||new Set()):null;libList()}
+function gridBind(){const g=$('#grid');if(!g)return;let t=0,longed=false,sx=0,sy=0;
+  const cancel=()=>{clearTimeout(t);t=0};
+  g.addEventListener('pointerdown',e=>{const a=e.target.closest('.bk');if(!a)return;longed=false;sx=e.clientX;sy=e.clientY;cancel();
+    t=setTimeout(()=>{t=0;longed=true;if(navigator.vibrate)navigator.vibrate(30);if(!gsel)gsel=new Set();gsel.add(a.dataset.id);libList()},500)});
+  g.addEventListener('pointermove',e=>{if(t&&(Math.abs(e.clientX-sx)>10||Math.abs(e.clientY-sy)>10))cancel()});
+  ['pointerup','pointercancel','pointerleave'].forEach(ev=>g.addEventListener(ev,cancel));
+  g.addEventListener('contextmenu',e=>{if(e.target.closest('.bk'))e.preventDefault()});
+  g.addEventListener('click',e=>{const a=e.target.closest('.bk');if(!a)return;if(longed){e.preventDefault();longed=false;return}
+    if(gsel){e.preventDefault();const id=a.dataset.id;gsel.has(id)?gsel.delete(id):gsel.add(id);a.classList.toggle('on',gsel.has(id));selPaint()}});
+  const st=$('#selStart');if(st)st.onclick=()=>selSet(!gsel);
+  $('#selX').onclick=()=>selSet(false);
+  $('#selAll').onclick=()=>{const all=libShown.every(b=>gsel.has(b.id));libShown.forEach(b=>all?gsel.delete(b.id):gsel.add(b.id));libList()};
+  $('#selMove').onclick=()=>{const ids=[...gsel];pickPlace(null,(nc,ns)=>{gsel=null;moveMany(ids,nc,ns)},{title:ids.length+' kitap nereye?',allowNone:true})};
+  $('#selDel').onclick=async()=>{const ids=[...gsel];const ok=await deleteMany(ids);if(ok)gsel=null;render()}}
 function libBind(){
-  libList();hydrateCovers();
+  libList();hydrateCovers();gridBind();
   const q=$('#q');if(q)q.oninput=()=>{const was=!!filt.q;filt.q=q.value;if(was!==!!filt.q){const pos=q.selectionStart;render();const nq=$('#q');nq.focus();nq.setSelectionRange(pos,pos)}else libList()};
   document.querySelectorAll('[data-f]').forEach(b=>b.onclick=()=>{filt.f=b.dataset.f;render()});
   document.querySelectorAll('[data-editcase]').forEach(b=>b.onclick=()=>caseEditor(caseOf(b.dataset.editcase)));
@@ -563,9 +587,9 @@ function multiPick(list,{title,hint,action,onDone}){const sel=new Set();
   box.querySelectorAll('[data-pick]').forEach(b=>b.onclick=()=>{const id=b.dataset.pick;sel.has(id)?sel.delete(id):sel.add(id);paint()});
   $('#mpAll').onclick=()=>{if(sel.size===list.length)sel.clear();else list.forEach(b=>sel.add(b.id));paint()};
   $('#mpX').onclick=close;$('#mpOk').onclick=()=>{const ids=[...sel];close();onDone(ids)}}
-async function deleteMany(ids){if(!ids.length)return;if(!confirm(ids.length+' kitap kataloğdan silinsin mi?'))return;
+async function deleteMany(ids){if(!ids.length)return;if(!confirm(ids.length+' kitap kataloğdan silinsin mi?'))return false;
   const olds=[];for(const id of ids){const b=books.find(x=>x.id===id);if(!b)continue;olds.push([JSON.parse(JSON.stringify(b)),b.coverLocal?await coverGet(id).catch(()=>null):null]);await remove(id)}
-  render();toast(olds.length+' kitap silindi',async()=>{for(const [o,bl] of olds){await save(o);if(bl)await coverPut(o.id,bl)}toast(olds.length+' kitap geri getirildi');render()})}
+  render();toast(olds.length+' kitap silindi',async()=>{for(const [o,bl] of olds){await save(o);if(bl)await coverPut(o.id,bl)}toast(olds.length+' kitap geri getirildi');render()});return true}
 async function moveMany(ids,c,s){for(const id of ids){const cp=JSON.parse(JSON.stringify(books.find(x=>x.id===id)));setLoc(cp,c,s);await save(cp)}
   toast(ids.length+' kitap '+(c?locName(c,s)+' rafına kondu':'rafsız bırakıldı'));render()}
 /* ---- rafsızlardan seçip ekle ---- */
@@ -791,7 +815,8 @@ function setView(){const key=setting('key');
    <label style="display:flex;gap:12px;align-items:flex-start;margin:0 0 12px;font-size:15px"><input type="checkbox" id="aiCov" ${setting('aiCovers')==='1'?'checked':''} ${setting('key')?'':'disabled'} style="width:24px;height:24px;accent-color:var(--wine);flex:none;margin:0">
     <span>Bulunamayanları <b>Claude ile internette de ara</b> (Kitapyurdu, idefix, D&amp;R…). Claude API anahtarınızı kullanır; web araması ücretlidir. Yeni eklenen kitaplarda da otomatik çalışır.${setting('key')?'':' <span class="err">Önce anahtarı girin.</span>'}</span></label>
    <button class="btn sm" id="bulk">${ic('globe',18)}Kapakları ve eksikleri bul (${books.filter(b=>!b.isbn||(!b.coverUrl&&!b.coverLocal)).length})</button><div class="prog" id="bulkProg" hidden><i style="width:0"></i></div></div>
-  ${(()=>{const n=books.filter(b=>cleanTitle(b.title)!==b.title||cleanTitle(b.author)!==(b.author||'')).length;return n?`<div class="card box"><h3>Başlıklardaki okuma notları</h3><p class="mute" style="margin:0 0 10px;font-size:15px"><b>${n}</b> kitabın adına ya da yazarına tarama sırasında “(sırtın bir kısmı okunuyor)” gibi notlar karışmış. Bu notları siler, gerisine dokunmaz.</p><button class="btn sm" id="cleanT">Notları temizle (${n})</button></div>`:''})()}
+  ${(()=>{const n=books.filter(b=>!cleanTitle(b.title)).length;return n?`<div class="card box"><h3>Adı okunamamış kitaplar</h3><p class="mute" style="margin:0 0 10px;font-size:15px"><b>${n}</b> kaydın adı yalnızca “(başlık okunmuyor…)” gibi bir nottan ibaret. Bunları silebilir ya da tek tek açıp adını yazabilirsiniz.</p><div class="acts" style="justify-content:flex-start"><button class="btn sm" id="phDel" style="color:var(--wine)">Bu ${n} kaydı sil</button><a class="btn sm" href="#/" id="phShow">Listede göster</a></div></div>`:''})()}
+  ${(()=>{const n=books.filter(b=>cleanTitle(b.title)&&cleanTitle(b.title)!==b.title||cleanTitle(b.author)!==(b.author||'')).length;return n?`<div class="card box"><h3>Başlıklardaki okuma notları</h3><p class="mute" style="margin:0 0 10px;font-size:15px"><b>${n}</b> kitabın adına ya da yazarına tarama sırasında “(sırtın bir kısmı okunuyor)” gibi notlar karışmış. Bu notları siler, gerisine dokunmaz.</p><button class="btn sm" id="cleanT">Notları temizle (${n})</button></div>`:''})()}
   <div class="card box"><h3>Yedek</h3><p class="mute" style="margin:0 0 10px;font-size:15px">Kitaplık yalnızca bu telefonda durur. Ara sıra yedek alın; telefon değiştirirken yedeği yükleyin.</p>
    <div class="acts" style="justify-content:flex-start"><button class="btn sm" id="exp">Yedeği indir</button><button class="btn sm" id="imp">Yedekten yükle</button></div><p id="impMsg" style="margin:10px 0 0"></p></div>
   <p class="mute" style="font-size:13px;margin-top:18px">${books.length} kitap · Kitaplığım</p></div>${nav('set')}`}
@@ -801,6 +826,8 @@ function setBind(){
   const ac=$('#aiCov');if(ac)ac.onchange=()=>setting('aiCovers',ac.checked?'1':'0');
   $('#bulk').onclick=async()=>{const list=books.filter(b=>!b.isbn||(!b.coverUrl&&!b.coverLocal));if(!list.length){toast('Eksik bilgili kitap yok');return}
     $('#bulk').disabled=true;$('#bulkProg').hidden=false;await enrichMany(list,p=>{const el=$('#bulkProg i');if(el)el.style.width=Math.round(p.done/p.total*100)+'%'});render()};
+  const pd=$('#phDel');if(pd)pd.onclick=async()=>{await deleteMany(books.filter(b=>!cleanTitle(b.title)).map(b=>b.id));render()};
+  const ps=$('#phShow');if(ps)ps.onclick=()=>{filt.q='okunmuyor';filt.f='all'};
   const ct=$('#cleanT');if(ct)ct.onclick=async()=>{let n=0;for(const b of books){const t=cleanTitle(b.title),a=cleanTitle(b.author);if((t&&t!==b.title)||a!==(b.author||'')){const c=JSON.parse(JSON.stringify(b));if(t)c.title=t;c.author=a;await save(c);n++}}toast(n+' kitabın adı temizlendi');render()};
   $('#exp').onclick=exportAll;$('#imp').onclick=()=>$('#fileImport').click()}
 async function exportAll(){const out=[];for(const b of books){const o={...b};if(b.coverLocal){const bl=await coverGet(b.id);if(bl)o.coverData='data:image/jpeg;base64,'+await b64(bl)}out.push(o)}
@@ -830,7 +857,7 @@ function render(){const r=curRoute(),app=$('#app');if(r!=='scan')stopCam();if(r!
   else if(r==='stat'){app.innerHTML=statView()}
   else if(r==='set'){app.innerHTML=setView();setBind()}
   if(r!==lastRoute)window.scrollTo(0,0);else window.scrollTo(0,keep);lastRoute=r}
-window.addEventListener('hashchange',()=>{if(curRoute()!=='book')editMode=false;render()});
+window.addEventListener('hashchange',()=>{if(curRoute()!=='book')editMode=false;gsel=null;render()});
 
 (async()=>{
   try{DB=await idb();books=await dbAll();await initPlaces()}catch(e){$('#app').innerHTML='<div class="view"><div class="empty">Depolama açılamadı. Tarayıcının gizli sekmesinde değilseniz sayfayı yenileyin.</div></div>';return}
