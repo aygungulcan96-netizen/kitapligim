@@ -901,7 +901,8 @@ window.addEventListener('hashchange',()=>{if(curRoute()!=='book')editMode=false;
   try{DB=await idb();books=await dbAll();await initPlaces()}catch(e){$('#app').innerHTML='<div class="view"><div class="empty">Depolama açılamadı. Tarayıcının gizli sekmesinde değilseniz sayfayı yenileyin.</div></div>';return}
   render();
   if(navigator.storage&&navigator.storage.persist)navigator.storage.persist().catch(()=>{});
-  if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').catch(()=>{});
+  if('serviceWorker' in navigator&&location.protocol==='https:'){const had=!!navigator.serviceWorker.controller;navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).then(r=>{document.addEventListener('visibilitychange',()=>{if(!document.hidden)r.update().catch(()=>{})})}).catch(()=>{});
+    let rl=false;navigator.serviceWorker.addEventListener('controllerchange',()=>{if(had&&!rl){rl=true;location.reload()}})}
 })();
 document.getElementById('bgStop').onclick=()=>{if(enrichRun){enrichRun.stop=true;$('#bgTxt').textContent='Durduruluyor…'}};
 window.__kt={get books(){return books},save,enrich,render};
