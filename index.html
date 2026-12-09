@@ -37,7 +37,7 @@ a{color:var(--wine)}
 .mute{color:var(--mute)}.err{color:var(--red);font-weight:600}
 .view{padding:16px 18px calc(110px + var(--safe-b))}
 .empty{padding:28px 18px;text-align:center;color:var(--mute);border:1.5px dashed var(--line);border-radius:18px}
-@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+@media (prefers-reduced-motion:reduce){*:not(.cfi):not(.mcap):not(.mhint){animation:none!important;transition:none!important}}
 </style>
 </head>
 <body>
@@ -533,7 +533,7 @@ function libList(){
   hydrateCovers(g);selPaint()}
 const flowOpen=new Set();
 function miniFlows(){document.querySelectorAll('.mcf').forEach(cf=>{const items=[...cf.querySelectorAll('.cfi')];if(!items.length)return;const st=cf.parentElement,cap=st.querySelector('.mcap'),key=cf.dataset.key;
-  let open=flowOpen.has(key),cur=-1,raf=0,busy=false;const D=720,EZ='cubic-bezier(.22,.9,.25,1)',SP='translateX(0px) translateZ(-40px) rotateY(90deg)';
+  let open=flowOpen.has(key),cur=-1,raf=0,busy=false;const D=820,EZ='cubic-bezier(.2,.85,.25,1.04)',SP='translateX(0px) translateZ(-40px) rotateY(90deg)';
   items.forEach(async it=>{const b=books.find(x=>x.id===it.dataset.id);if(b&&b.coverLocal){const u=await coverSrc(b);const m=it.querySelector('.msp');if(u&&m){m.classList.add('img');m.style.setProperty('--img',`url('${u}')`)}}});
   const cx=it=>{const r=it.getBoundingClientRect();return r.left+r.width/2};
   const mid=()=>{const r=cf.getBoundingClientRect();return r.left+r.width/2};
@@ -552,9 +552,9 @@ function miniFlows(){document.querySelectorAll('.mcf').forEach(cf=>{const items=
     const F=items.map(cx),E=items.map(it=>toOpen?flowTf(it):[SP,'100']);
     items.forEach((it,k)=>{const dx=S[k]-F[k];it.style.transform=T0[k].replace(/translateX\([^)]*\)/,`translateX(${dx}px)`);it.style.zIndex=E[k][1]});
     void cf.offsetWidth;
-    items.forEach((it,k)=>{it.style.transition=`transform ${D}ms ${EZ}`;it.style.transform=E[k][0]});
+    items.forEach((it,k)=>{const dl=Math.min(Math.abs(k-i)*22,260);it.style.transition=`transform ${D}ms ${EZ} ${dl}ms`;it.style.transform=E[k][0]});
     cur=-1;
-    setTimeout(()=>{items.forEach(it=>it.style.transition='none');cf.scrollLeft=center(items[i]);cf.classList.remove('anim');busy=false;paint()},D+30)};
+    setTimeout(()=>{items.forEach(it=>it.style.transition='none');cf.scrollLeft=center(items[i]);cf.classList.remove('anim');busy=false;paint()},D+290)};
   cf.addEventListener('scroll',()=>{if(!raf&&!busy)raf=requestAnimationFrame(paint)},{passive:true});
   const pick=x=>{let best=-1,bd=1e9;items.forEach((it,i)=>{const r=(open?it:it.querySelector('.msp')).getBoundingClientRect();const d=Math.abs(x-(r.left+r.width/2));if(d<bd){bd=d;best=i}});return bd<40?best:-1};
   st.onclick=e=>{if(busy)return;const onBook=e.target.closest('.cfi');
