@@ -188,6 +188,54 @@ a{color:var(--wine)}
 .mcf .cfi .cv{box-shadow:0 10px 16px -8px rgba(0,0,0,.6);-webkit-box-reflect:below 3px linear-gradient(transparent 74%,rgba(255,255,255,.2))}
 .mcf .cv .ph b{font-size:11px}.mcf .cv .ph span{font-size:9px}.mcf .flag{display:none}
 .mcap{position:absolute;left:12px;right:12px;bottom:8px;text-align:center;font-size:13px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;z-index:2;color:inherit}
+
+/* ===== raf görünüm seçenekleri ===== */
+.stysw{display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;margin:14px -2px 0;padding:2px}.stysw::-webkit-scrollbar{display:none}
+.stysw button{flex:none;min-height:40px;border-radius:20px;border:1px solid var(--line,#e5ddd2);background:#fff;padding:0 14px;font-weight:700;font-size:14px;color:var(--ink);display:flex;align-items:center;gap:8px}
+.stysw button i{width:16px;height:16px;border-radius:50%;display:block}
+.stysw button[aria-pressed=true]{background:var(--ink);color:#fff;border-color:var(--ink)}
+.stysw-l{font-size:12px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;opacity:.55;margin:16px 2px 0}
+.bkend{display:none;flex:none;align-self:flex-end;width:11px;height:58px;margin:0 5px;border-radius:2px 2px 0 0;background:linear-gradient(90deg,#9c7228,#f1d58e 45%,#a7792c);box-shadow:2px 0 6px rgba(0,0,0,.25)}
+#cases:not(.sty-klasik) .mcf.spine .bkend{display:block}
+#cases:not(.sty-klasik) .msp{top:var(--ht)}
+#cases:not(.sty-klasik) .mcf.spine .cfi .cv{clip-path:inset(var(--ht) 0 0 0)}
+.mcf.spine:not(.anim) .cfi .cv{visibility:hidden}
+.mstage>.mcf{position:relative;z-index:1}
+
+/* 1 · Gerçek ahşap raf */
+#cases.sty-ahsap .bcase{--g:color-mix(in srgb,var(--wood) 70%,#8a5a32);border-radius:10px;padding:10px 12px 16px;
+ background:repeating-linear-gradient(90deg,rgba(90,50,20,.05) 0 2px,transparent 2px 9px),repeating-linear-gradient(90deg,rgba(255,255,255,.06) 0 1px,transparent 1px 17px),linear-gradient(180deg,color-mix(in srgb,var(--g) 90%,#fff),var(--g) 55%,color-mix(in srgb,var(--g) 85%,#000));
+ box-shadow:0 18px 30px -16px rgba(60,30,10,.7),inset 0 1px 0 rgba(255,255,255,.35),inset 0 -2px 0 rgba(0,0,0,.15);color:#FFF8EF}
+#cases.sty-ahsap .bc-ed{border-color:rgba(255,255,255,.35);background:rgba(0,0,0,.15)}
+#cases.sty-ahsap .mstage{margin:6px 0 0;border-radius:4px;padding:6px 0 8px;
+ background:radial-gradient(ellipse 70% 60% at 50% 0%,rgba(255,226,170,.28),transparent 70%),repeating-linear-gradient(90deg,rgba(0,0,0,.06) 0 3px,transparent 3px 11px),linear-gradient(180deg,color-mix(in srgb,var(--g) 55%,#2c180b),color-mix(in srgb,var(--g) 70%,#2c180b));
+ box-shadow:inset 0 18px 22px -12px rgba(0,0,0,.55),inset 12px 0 16px -12px rgba(0,0,0,.45),inset -12px 0 16px -12px rgba(0,0,0,.45)}
+#cases.sty-ahsap .mstage::after{bottom:30px;height:15px;left:-2px;right:-2px;border-radius:1px;filter:none;background:linear-gradient(180deg,color-mix(in srgb,var(--g) 75%,#fff) 0,var(--g) 30%,color-mix(in srgb,var(--g) 80%,#000) 100%);box-shadow:0 10px 12px -5px rgba(0,0,0,.55)}
+#cases.sty-ahsap .mcf .cfi .cv{-webkit-box-reflect:unset}
+#cases.sty-ahsap .mcap,#cases.sty-ahsap .mhint{color:#FFF3DF}
+#cases.sty-ahsap .msp{box-shadow:inset 0 0 0 .5px rgba(0,0,0,.25)}
+
+/* 2 · Vitrin: duvara asılı ince raf */
+#cases.sty-vitrin .bcase{background:transparent;box-shadow:none;padding:0;color:var(--ink)}
+#cases.sty-vitrin .bc-ed{border-color:rgba(0,0,0,.15);background:#fff}
+#cases.sty-vitrin .mstage{margin:6px -4px 0;border-radius:22px;padding:10px 0 8px;
+ background:radial-gradient(circle at 20% 10%,rgba(255,255,255,.9),transparent 45%),radial-gradient(circle at 85% 90%,rgba(225,210,190,.5),transparent 50%),#F2ECE3;box-shadow:inset 0 0 0 1px rgba(120,90,60,.08)}
+#cases.sty-vitrin .mstage::after{bottom:40px;height:9px;left:7%;right:7%;border-radius:2px;filter:none;background:linear-gradient(180deg,#fff 0,#ece4d8 60%,#d9cdbb);box-shadow:0 16px 18px -10px rgba(90,60,30,.45)}
+#cases.sty-vitrin .mcf .cfi .cv{-webkit-box-reflect:unset;box-shadow:8px 14px 18px -10px rgba(80,50,20,.45)}
+#cases.sty-vitrin .msp{box-shadow:6px 0 10px -2px rgba(80,50,20,.25)}
+#cases.sty-vitrin .mcap,#cases.sty-vitrin .mhint{color:var(--ink)}
+#cases.sty-vitrin .plab+.mstage{margin-top:4px}
+
+/* 3 · Akşam kütüphanesi: koyu yeşil, lamba ışığı */
+#cases.sty-gece .bcase{background:linear-gradient(180deg,#4a3020,#3a2416);color:#F6E7C8;border-radius:14px;box-shadow:0 18px 30px -14px rgba(20,10,5,.8),inset 0 1px 0 rgba(255,220,160,.2)}
+#cases.sty-gece .bc-ed{border-color:rgba(246,231,200,.35);background:rgba(255,255,255,.06)}
+#cases.sty-gece .mstage{margin:6px 0 0;border-radius:6px;
+ background:radial-gradient(ellipse 55% 75% at 50% -8%,rgba(255,206,130,.55),rgba(255,190,110,.12) 55%,transparent 75%),linear-gradient(180deg,#2E4A3E,#22382F);
+ box-shadow:inset 0 16px 20px -12px rgba(0,0,0,.6),inset 0 0 0 1px rgba(0,0,0,.3)}
+#cases.sty-gece .mstage::after{bottom:30px;height:13px;filter:none;border-radius:1px;background:linear-gradient(180deg,#c9a45c 0,#c9a45c 2px,#6a4429 2px,#4b2f1c);box-shadow:0 10px 12px -5px rgba(0,0,0,.65)}
+#cases.sty-gece .mcf .cfi .cv{-webkit-box-reflect:unset;box-shadow:0 12px 18px -8px rgba(0,0,0,.7)}
+#cases.sty-gece .mcap,#cases.sty-gece .mhint{color:#F6E7C8}
+#cases.sty-gece .msp{filter:brightness(.92)}
 /* çoklu seçim işareti */
 .bk .mpk{position:absolute;top:6px;right:6px;width:28px;height:28px;border-radius:14px;border:2px solid #fff;background:rgba(0,0,0,.35);box-shadow:0 1px 4px rgba(0,0,0,.4);z-index:3}
 .selbar{position:fixed;left:12px;right:12px;bottom:calc(12px + var(--safe-b));min-height:68px;border-radius:26px;background:var(--ink);color:#fff;display:flex;align-items:center;gap:8px;padding:8px 10px 8px 16px;z-index:40;max-width:560px;margin:0 auto;box-shadow:0 10px 30px rgba(0,0,0,.25)}
@@ -254,6 +302,9 @@ const $=s=>document.querySelector(s);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const NOTE_RX=/\s*[(\[][^)\]]*?(okun|yazıyor|yazıyo|yazılı|yazili|sırt|üstte|altta|görün|kısm|muhtemel|belirsiz|tahmin|seçilm|net değil|net degil|silik)[^)\]]*(?:[)\]]|$)/gi;
 const cleanTitle=t=>String(t||'').replace(NOTE_RX,'').replace(/\s+/g,' ').replace(/[\s,;:–-]+$/,'').trim();
+const hashN=s=>{let h=7;for(const ch of String(s))h=(h*31+ch.charCodeAt(0))>>>0;return h};
+const STYLES=[['klasik','Klasik','#E2B97F'],['ahsap','Gerçek ahşap','#8a5a32'],['vitrin','Duvar rafı','#F2ECE3'],['gece','Akşam kütüphanesi','#2E4A3E']];
+const shelfStyle=()=>{const v=localStorage.getItem('kt-shelfStyle');return STYLES.some(x=>x[0]===v)?v:'klasik'};
 const norm=s=>String(s||'').toLocaleLowerCase('tr').normalize('NFD').replace(/[̀-ͯ]/g,'').replace(/[^a-z0-9ı ]+/g,' ').replace(/\s+/g,' ').trim();
 const keyOf=b=>norm(b.title)+'|'+norm(b.author);
 const pad=n=>String(n).padStart(2,'0');
@@ -448,7 +499,7 @@ function caseHTML(c){const total=books.filter(b=>b.caseId===c.id&&placed(b)).len
   const full=c.shelves.filter(s=>onShelf(c.id,s.id).length),emp=c.shelves.filter(s=>!onShelf(c.id,s.id).length);
   return `<section class="bcase ${isLight(c.wood)?'light':''}" style="--wood:${c.wood}" aria-label="${esc(c.name)}">
    <div class="bc-top"><div><b>${esc(c.name)}</b> <span>· ${total} kitap</span></div><button class="bc-ed" data-editcase="${c.id}">Düzenle</button></div>
-   ${full.map(s=>{const l=onShelf(c.id,s.id),k=c.id+'/'+s.id;return `<a class="plab" href="#/raf/${k}"><span>${esc(s.name)}</span><span>${l.length} kitap ›</span></a><div class="mstage"><div class="mcf" data-key="${k}">${l.map(b=>{const col=colOf(b.id),w=15+(b.id.length*7+b.title.length*3)%6;return `<button class="cfi" data-id="${b.id}" data-w="${w}" style="--w:${w}px;--c:${col}" aria-label="${esc(b.title)}">${coverHTML(b)}<span class="msp${b.coverUrl&&!b.coverLocal?' img':''}" style="color:${textOn(col)}${b.coverUrl&&!b.coverLocal?`;--img:url('${esc(b.coverUrl).replace(/'/g,'%27')}')`:''}" aria-hidden="true"><span>${esc(b.title)}</span></span></button>`}).join('')}</div><div class="mcap"></div><div class="mhint">kitapları açmak için dokunun</div></div>`}).join('')}
+   ${full.map(s=>{const l=onShelf(c.id,s.id),k=c.id+'/'+s.id;return `<a class="plab" href="#/raf/${k}"><span>${esc(s.name)}</span><span>${l.length} kitap ›</span></a><div class="mstage"><div class="mcf" data-key="${k}"><i class="bkend"></i>${l.map(b=>{const col=colOf(b.id),w=15+(b.id.length*7+b.title.length*3)%6,h=hashN(b.id)%15;return `<button class="cfi" data-id="${b.id}" data-w="${w}" style="--w:${w}px;--c:${col};--ht:${h}px" aria-label="${esc(b.title)}">${coverHTML(b)}<span class="msp${b.coverUrl&&!b.coverLocal?' img':''}" style="color:${textOn(col)}${b.coverUrl&&!b.coverLocal?`;--img:url('${esc(b.coverUrl).replace(/'/g,'%27')}')`:''}" aria-hidden="true"><span>${esc(b.title)}</span></span></button>`}).join('')}<i class="bkend"></i></div><div class="mcap"></div><div class="mhint">kitapları açmak için dokunun</div></div>`}).join('')}
    ${full.length?'':'<p style="margin:10px 4px 4px;font-size:14px;opacity:.8">Bu kitaplıkta henüz kitap yok.</p>'}
    ${emp.length?`<a class="plab" href="#/raf/${c.id}/${emp[0].id}" style="opacity:.75;font-weight:600;padding-bottom:6px"><span>+ ${emp.length} boş raf</span><span>kitap ekle ›</span></a>`:''}
   </section>`}
@@ -466,7 +517,7 @@ function libView(){
   </div>
   ${!n?`<div class="empty" style="margin-top:22px"><h2 style="font-size:24px;color:var(--ink)">Kitaplığınız boş</h2><p>Rafınızın fotoğrafını çekin ya da bir kitabın barkodunu okutun.</p>
      <div class="acts"><a class="btn pri" href="#/tara">${ic('scan')}Taramaya başla</a><a class="btn" href="#/ayarlar">Yedekten yükle</a></div></div>`:''}
-  ${browsing?`<div id="cases">${places.map(caseHTML).join('')}</div>
+  ${browsing?`<p class="stysw-l">Raf görünümü</p><div class="stysw">${STYLES.map(([k,l,c])=>`<button data-sty="${k}" aria-pressed="${shelfStyle()===k}"><i style="background:${c};box-shadow:inset 0 0 0 1px rgba(0,0,0,.15)"></i>${l}</button>`).join('')}</div><div id="cases" class="sty-${shelfStyle()}">${places.map(caseHTML).join('')}</div>
    ${un.length?`<a class="card unplaced" href="#/raf/yersiz">${un.slice(0,3).map(b=>`<div style="width:34px;flex:none">${coverHTML(b)}</div>`).join('')}<div style="flex:1"><b>${un.length} kitap rafa yerleştirilmemiş</b><div class="mute" style="font-size:14px">Dokunun, tek tek kaydırıp rafına koyun</div></div>${ic('back',20).replace('M15 5l-7 7 7 7','M9 5l7 7-7 7')}</a>`:''}
    <button class="btn addcase" id="addCase">${ic('plus',20)}Yeni kitaplık</button>`:''}
   ${n?`<div class="sec"><h2>${browsing?'Tüm kitaplar':'Sonuçlar'}</h2><span style="display:flex;align-items:center;gap:10px"><span class="mute" id="cnt" style="font-size:14px"></span><button class="btn sm" id="selStart" style="min-height:40px">Seç</button></span></div><p class="mute" style="margin:-4px 0 10px;font-size:13px">İpucu: bir kitaba uzun basarak da seçmeye başlayabilirsiniz.</p><div class="grid" id="grid"></div><div class="selbar" id="selBar" hidden><b id="selN"></b><button id="selAll">Tümü</button><button id="selMove">Taşı</button><button id="selDel" class="del">Sil</button><button id="selX" class="x" aria-label="Seçimi bitir">✕</button></div>`:''}
@@ -512,7 +563,7 @@ function miniFlows(){document.querySelectorAll('.mcf').forEach(cf=>{const items=
     const i=items.indexOf(onBook);if(i===cur){cfPos[key]=i;location.hash='#/kitap/'+onBook.dataset.id}else cf.scrollTo({left:center(onBook),behavior:'smooth'})};
   setMode(open);items.forEach(it=>it.style.transition='none');
   if(open){const s0=Math.min(cfPos[key]??Math.min(2,items.length-1),items.length-1);cf.scrollLeft=center(items[s0])}
-  else cf.scrollLeft=Math.max(0,items[0].offsetLeft-12);
+  else{const be=cf.querySelector('.bkend');cf.scrollLeft=Math.max(0,(be&&be.offsetParent?be.offsetLeft:items[0].offsetLeft)-12)}
   paint()})}
 let gsel=null,libShown=[];
 function selPaint(){const bar=$('#selBar');if(!bar)return;bar.hidden=!gsel;const nv=document.querySelector('.nav');if(nv)nv.style.visibility=gsel?'hidden':'';if(!gsel)return;
@@ -535,6 +586,7 @@ function gridBind(){const g=$('#grid');if(!g)return;let t=0,longed=false,sx=0,sy
   $('#selDel').onclick=async()=>{const ids=[...gsel];const ok=await deleteMany(ids);if(ok)gsel=null;render()}}
 function libBind(){
   libList();hydrateCovers();gridBind();miniFlows();
+  document.querySelectorAll('[data-sty]').forEach(b=>b.onclick=()=>{localStorage.setItem('kt-shelfStyle',b.dataset.sty);const y=scrollY;render();scrollTo(0,y)});
   const q=$('#q');if(q)q.oninput=()=>{const was=!!filt.q;filt.q=q.value;if(was!==!!filt.q){const pos=q.selectionStart;render();const nq=$('#q');nq.focus();nq.setSelectionRange(pos,pos)}else libList()};
   document.querySelectorAll('[data-f]').forEach(b=>b.onclick=()=>{filt.f=b.dataset.f;render()});
   document.querySelectorAll('[data-editcase]').forEach(b=>b.onclick=()=>caseEditor(caseOf(b.dataset.editcase)));
