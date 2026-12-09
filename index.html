@@ -560,7 +560,7 @@ function miniFlows(){document.querySelectorAll('.mcf').forEach(cf=>{const items=
   st.onclick=e=>{if(busy)return;const onBook=e.target.closest('.cfi');
     if(!open){const i=pick(e.clientX);if(i>=0&&onBook)go(true,i);return}
     if(!onBook){if(cur>=0)go(false,cur);return}
-    const i=items.indexOf(onBook);if(i===cur){cfPos[key]=i;location.hash='#/kitap/'+onBook.dataset.id}else cf.scrollTo({left:center(onBook),behavior:'smooth'})};
+    const i=items.indexOf(onBook);if(i===cur){cfPos[key]=i;const cv=onBook.querySelector('.cv'),rc=cv.getBoundingClientRect();fly={id:onBook.dataset.id,key,from:rc,clone:flyClone(cv,rc)};location.hash='#/kitap/'+onBook.dataset.id}else cf.scrollTo({left:center(onBook),behavior:'smooth'})};
   setMode(open);items.forEach(it=>it.style.transition='none');
   if(open){const s0=Math.min(cfPos[key]??Math.min(2,items.length-1),items.length-1);cf.scrollLeft=center(items[s0])}
   else{const be=cf.querySelector('.bkend');cf.scrollLeft=Math.max(0,(be&&be.offsetParent?be.offsetLeft:items[0].offsetLeft)-12)}
@@ -955,7 +955,15 @@ $('#fileImport').onchange=async e=>{const f=e.target.files[0];e.target.value='';
 /* ================= yönlendirme ================= */
 function curRoute(){const h=location.hash||'#/';return h.startsWith('#/raf/')?'shelf':h.startsWith('#/kitap/')?'book':h==='#/tara'?'scan':h==='#/odunc'?'loan':h==='#/ayarlar'?'set':h==='#/okuma'?'stat':'lib'}
 let lastRoute='';
-function render(){const r=curRoute(),app=$('#app');if(r!=='scan')stopCam();if(r!=='book')editMode=r===lastRoute?editMode:false;
+let fly=null,libY=0;
+function flyClone(cv,rc){const c=cv.cloneNode(true);c.removeAttribute('id');Object.assign(c.style,{position:'fixed',left:rc.left+'px',top:rc.top+'px',width:rc.width+'px',height:rc.height+'px',margin:'0',zIndex:'999',pointerEvents:'none',transform:'none',visibility:'visible'});c.querySelectorAll('.flag').forEach(x=>x.remove());document.body.appendChild(c);return c}
+function flyRun(c,from,to,target,dur){const R=r=>({left:r.left+'px',top:r.top+'px',width:r.width+'px',height:r.height+'px'});
+  if(target)target.style.visibility='hidden';
+  const a=c.animate([{...R(from),transform:'perspective(900px) rotateY(0deg)',boxShadow:'0 6px 14px rgba(0,0,0,.25)'},{offset:.45,transform:'perspective(900px) rotateY(-14deg) translateY(-6px)',boxShadow:'0 30px 40px -10px rgba(0,0,0,.35)'},{...R(to),transform:'perspective(900px) rotateY(0deg)',boxShadow:'0 18px 30px -12px rgba(0,0,0,.35)'}],{duration:dur,easing:'cubic-bezier(.3,.9,.25,1)',fill:'forwards'});
+  a.onfinish=()=>{if(target)target.style.visibility='';c.remove()};setTimeout(()=>{if(c.isConnected){if(target)target.style.visibility='';c.remove()}},dur+400)}
+function render(){const r=curRoute(),app=$('#app');if(r!=='scan')stopCam();
+  if(lastRoute==='lib'&&r!=='lib')libY=scrollY;
+  if(lastRoute==='book'&&r==='lib'&&fly&&fly.back){const hv=document.querySelector('.hero .cv');if(hv&&hv.getBoundingClientRect().bottom>0){fly.from=hv.getBoundingClientRect();fly.clone=flyClone(hv,fly.from)}else fly=null}if(r!=='book')editMode=r===lastRoute?editMode:false;
   const keep=r===lastRoute?window.scrollY:0;
   if(r==='lib'){app.innerHTML=libView();libBind()}
   else if(r==='shelf'){const [,,cid,sid]=location.hash.slice(1).split('/');app.innerHTML=shelfView(cid,sid);shelfBind(cid,sid)}
@@ -964,7 +972,15 @@ function render(){const r=curRoute(),app=$('#app');if(r!=='scan')stopCam();if(r!
   else if(r==='loan'){app.innerHTML=loanView();hydrateCovers()}
   else if(r==='stat'){app.innerHTML=statView()}
   else if(r==='set'){app.innerHTML=setView();setBind()}
-  if(r!==lastRoute)window.scrollTo(0,0);else window.scrollTo(0,keep);lastRoute=r}
+  const prev=lastRoute;
+  if(r!==lastRoute)window.scrollTo(0,r==='lib'&&prev==='book'?libY:0);else window.scrollTo(0,keep);lastRoute=r;
+  if(r==='book'&&fly&&!fly.back&&fly.id===location.hash.slice(8)){const t=document.querySelector('.hero .cv');
+    if(t){const to=t.getBoundingClientRect();flyRun(fly.clone,fly.from,to,t,560);
+      document.querySelectorAll('.view > :not(.hero), .hero .bg, .hero .topb').forEach((el,k)=>el.animate([{opacity:0,transform:'translateY(18px)'},{opacity:1,transform:'none'}],{duration:420,delay:140+k*40,easing:'cubic-bezier(.2,.8,.2,1)',fill:'backwards'}));
+      fly={id:fly.id,key:fly.key,back:true}}else{fly.clone.remove();fly=null}}
+  else if(r==='lib'&&fly&&fly.back&&fly.clone){const f=fly;fly=null;requestAnimationFrame(()=>{const t=document.querySelector(`.mcf[data-key="${f.key}"] .cfi[data-id="${f.id}"] .cv`);
+    if(t){const to=t.getBoundingClientRect();if(to.bottom>0&&to.top<innerHeight){flyRun(f.clone,f.from,to,t,480);return}}f.clone.animate([{opacity:1},{opacity:0}],{duration:200}).onfinish=()=>f.clone.remove()})}
+  else if(fly&&r!=='book'){if(fly.clone)fly.clone.remove();fly=null}}
 window.addEventListener('hashchange',()=>{if(curRoute()!=='book')editMode=false;gsel=null;render()});
 
 (async()=>{
