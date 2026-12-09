@@ -168,7 +168,7 @@ a{color:var(--wine)}
 .tabs2 a[aria-current=page]{background:var(--ink);border-color:var(--ink);color:#fff}
 /* ana sayfa: küçük plak dizisi */
 .mstage{position:relative;margin:6px -6px 0;border-radius:14px;background:color-mix(in srgb,var(--wood) 82%,#000 6%);overflow:hidden;padding:4px 0 6px}
-.mstage::after{content:"";position:absolute;left:0;right:0;bottom:36px;height:7px;background:var(--wood);filter:brightness(.88);box-shadow:0 3px 6px rgba(0,0,0,.25)}
+.mstage::after{content:"";position:absolute;left:0;right:0;bottom:41px;height:7px;background:var(--wood);filter:brightness(.88);box-shadow:0 3px 6px rgba(0,0,0,.25)}
 .mcf{--cw:120px;--sk:1.5;display:flex;overflow-x:auto;scroll-snap-type:x mandatory;perspective:calc(var(--cw)*7.5);padding:12px calc(50% - var(--cw)/2) 43px;scrollbar-width:none;-webkit-overflow-scrolling:touch}
 .mcf::-webkit-scrollbar{display:none}
 .mcf .cfi{width:var(--cw);margin:0 calc(var(--cw)*-.2);transition:none;will-change:transform}
@@ -519,19 +519,15 @@ function libView(){
   const un=books.filter(b=>!placed(b));const browsing=!filt.q&&filt.f==='all';
   const h=new Date().getHours(),greet=h<12?'Günaydın':h<18?'İyi günler':'İyi akşamlar';
   return `<div class="view wrap">
-  <div class="hd"><div><p class="mute" style="margin:0;font-size:14px">${greet}</p><h1 style="font-size:36px">Kitaplığım</h1></div></div>
-  <div class="stats"><div class="stat w"><b>${n}</b><span>kitap</span></div><div class="stat"><b style="color:var(--ochre)">${read}</b><span>okundu</span></div>
-   <div class="stat ${late?'r':''}"><b>${late||loaned}</b><span>${late?'gecikmiş':'ödünçte'}</span></div></div>
-  <label class="search">${ic('search',20)}<input id="q" type="search" placeholder="Başlık, yazar, ISBN ya da not" value="${esc(filt.q)}" aria-label="Ara"></label>
-  <div class="chips" role="group" aria-label="Süz">
-   ${[['all','Tümü'],['unread','Okunmadı'],['read','Okundu'],['loan','Ödünçte'],['bare','Bilgisi eksik']].map(([k,l])=>`<button class="chip" data-f="${k}" aria-pressed="${filt.f===k}">${l}</button>`).join('')}
-  </div>
+  <div class="hd" style="align-items:center"><h1 style="font-size:30px;margin:0">Kitaplığım</h1><p class="mute" style="margin:0;font-size:13px;text-align:right;line-height:1.35"><b style="color:var(--ink)">${n}</b> kitap · <b style="color:var(--ochre)">${read}</b> okundu<br><a href="#/odunc" style="color:${late?'var(--wine)':'inherit'};text-decoration:none"><b>${late||loaned}</b> ${late?'gecikmiş':'ödünçte'}</a></p></div>
+  <label class="search" style="height:44px;margin-top:10px">${ic('search',18)}<input id="q" type="search" placeholder="Başlık, yazar, ISBN ya da not" value="${esc(filt.q)}" aria-label="Ara"></label>
   ${!n?`<div class="empty" style="margin-top:22px"><h2 style="font-size:24px;color:var(--ink)">Kitaplığınız boş</h2><p>Rafınızın fotoğrafını çekin ya da bir kitabın barkodunu okutun.</p>
      <div class="acts"><a class="btn pri" href="#/tara">${ic('scan')}Taramaya başla</a><a class="btn" href="#/ayarlar">Yedekten yükle</a></div></div>`:''}
-  ${browsing?`<p class="stysw-l">Raf görünümü</p><div class="stysw">${STYLES.map(([k,l,c])=>`<button data-sty="${k}" aria-pressed="${shelfStyle()===k}"><i style="background:${c};box-shadow:inset 0 0 0 1px rgba(0,0,0,.15)"></i>${l}</button>`).join('')}</div><div id="cases" class="sty-${shelfStyle()}">${places.map(caseHTML).join('')}</div>
+  ${browsing?`<div id="cases" class="sty-${shelfStyle()}">${places.map(caseHTML).join('')}</div>
    ${un.length?`<a class="card unplaced" href="#/raf/yersiz">${un.slice(0,3).map(b=>`<div style="width:34px;flex:none">${coverHTML(b)}</div>`).join('')}<div style="flex:1"><b>${un.length} kitap rafa yerleştirilmemiş</b><div class="mute" style="font-size:14px">Dokunun, tek tek kaydırıp rafına koyun</div></div>${ic('back',20).replace('M15 5l-7 7 7 7','M9 5l7 7-7 7')}</a>`:''}
-   <button class="btn addcase" id="addCase">${ic('plus',20)}Yeni kitaplık</button>`:''}
-  ${n?`<div class="sec"><h2>${browsing?'Tüm kitaplar':'Sonuçlar'}</h2><span style="display:flex;align-items:center;gap:10px"><span class="mute" id="cnt" style="font-size:14px"></span><button class="btn sm" id="selStart" style="min-height:40px">Seç</button></span></div><p class="mute" style="margin:-4px 0 10px;font-size:13px">İpucu: bir kitaba uzun basarak da seçmeye başlayabilirsiniz.</p><div class="grid" id="grid"></div><div class="selbar" id="selBar" hidden><b id="selN"></b><button id="selAll">Tümü</button><button id="selMove">Taşı</button><button id="selDel" class="del">Sil</button><button id="selX" class="x" aria-label="Seçimi bitir">✕</button></div>`:''}
+   <button class="btn addcase" id="addCase">${ic('plus',20)}Yeni kitaplık</button>
+   <p class="stysw-l">Raf görünümü</p><div class="stysw">${STYLES.map(([k,l,c])=>`<button data-sty="${k}" aria-pressed="${shelfStyle()===k}"><i style="background:${c};box-shadow:inset 0 0 0 1px rgba(0,0,0,.15)"></i>${l}</button>`).join('')}</div>`:''}
+  ${n?`<div class="sec"><h2>${browsing?'Tüm kitaplar':'Sonuçlar'}</h2><span style="display:flex;align-items:center;gap:10px"><span class="mute" id="cnt" style="font-size:14px"></span><button class="btn sm" id="selStart" style="min-height:40px">Seç</button></span></div><p class="mute" style="margin:-4px 0 10px;font-size:13px">İpucu: bir kitaba uzun basarak da seçmeye başlayabilirsiniz.</p><div class="chips" role="group" aria-label="Süz" style="margin-bottom:12px">${[['all','Tümü'],['unread','Okunmadı'],['read','Okundu'],['loan','Ödünçte'],['bare','Bilgisi eksik']].map(([k,l])=>`<button class="chip" data-f="${k}" aria-pressed="${filt.f===k}">${l}</button>`).join('')}</div><div class="grid" id="grid"></div><div class="selbar" id="selBar" hidden><b id="selN"></b><button id="selAll">Tümü</button><button id="selMove">Taşı</button><button id="selDel" class="del">Sil</button><button id="selX" class="x" aria-label="Seçimi bitir">✕</button></div>`:''}
   </div>${nav('lib')}`}
 function libList(){
   const q=norm(filt.q);
