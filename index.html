@@ -513,7 +513,7 @@ function caseHTML(c){const total=books.filter(b=>b.caseId===c.id&&placed(b)).len
   const full=c.shelves.filter(s=>onShelf(c.id,s.id).length),emp=c.shelves.filter(s=>!onShelf(c.id,s.id).length);
   return `<section class="bcase ${isLight(c.wood)?'light':''}" style="--wood:${c.wood}" aria-label="${esc(c.name)}">
    <div class="bc-top"><div><b>${esc(c.name)}</b> <span>· ${total} kitap</span></div><span style="display:flex;gap:8px"><button class="bc-ed" data-full aria-label="Yatay tam ekran" title="Yatay tam ekran" style="min-width:44px;padding:0 10px">${ic('expand',18)}</button><button class="bc-ed" data-editcase="${c.id}">Düzenle</button></span></div>
-   ${full.map(s=>{const l=onShelf(c.id,s.id),k=c.id+'/'+s.id;return `<a class="plab" href="#/raf/${k}"><span>${esc(s.name)}</span><span>${l.length} kitap ›</span></a><div class="mstage"><div class="mcf" data-key="${k}"><i class="bkend"></i>${l.map(b=>{const col=colOf(b.id),w=15+(b.id.length*7+b.title.length*3)%6,h=hashN(b.id)%15;return `<button class="cfi" data-id="${b.id}" data-w="${w}" style="--w:${w}px;--c:${col};--ht:${h}px" aria-label="${esc(b.title)}">${coverHTML(b)}<span class="msp${b.coverUrl&&!b.coverLocal?' img':''}" style="color:${textOn(col)}${b.coverUrl&&!b.coverLocal?`;--img:url('${esc(b.coverUrl).replace(/'/g,'%27')}')`:''}" aria-hidden="true"><span>${esc(b.title)}</span></span></button>`}).join('')}<i class="bkend"></i></div><div class="mcap"></div><div class="mhint">kitapları açmak için dokunun</div></div>`}).join('')}
+   ${full.map(s=>{const l=onShelf(c.id,s.id),k=c.id+'/'+s.id;return `<a class="plab" href="#/raf/${k}"><span>${esc(s.name)}</span><span>${l.length} kitap ›</span></a><div class="mstage"><div class="mcf" data-key="${k}"><i class="bkend"></i>${l.map(b=>{const col=colOf(b.id),w=15+(b.id.length*7+b.title.length*3)%6,h=hashN(b.id)%15;return `<button class="cfi" data-id="${b.id}" data-w="${w}" style="--w:${w}px;--c:${col};--ht:${h}px" aria-label="${esc(b.title)}">${coverHTML(b)}<span class="msp${b.coverUrl&&!b.coverLocal?' img':''}" style="color:${textOn(col)}${b.coverUrl&&!b.coverLocal?`;--img:url('${esc(b.coverUrl).replace(/'/g,'%27')}')`:''}" aria-hidden="true"><span>${esc(b.title)}</span></span></button>`}).join('')}<i class="bkend"></i></div><div class="mcap"></div></div>`}).join('')}
    ${full.length?'':'<p style="margin:10px 4px 4px;font-size:14px;opacity:.8">Bu kitaplıkta henüz kitap yok.</p>'}
    ${emp.length?`<a class="plab" href="#/raf/${c.id}/${emp[0].id}" style="opacity:.75;font-weight:600;padding-bottom:6px"><span>+ ${emp.length} boş raf</span><span>kitap ekle ›</span></a>`:''}
   </section>`}
@@ -544,7 +544,7 @@ function libList(){
 const flowOpen=new Set();
 function miniFlows(){document.querySelectorAll('.mcf').forEach(cf=>{const items=[...cf.querySelectorAll('.cfi')];if(!items.length)return;const st=cf.parentElement,cap=st.querySelector('.mcap'),key=cf.dataset.key;
   cf.style.setProperty('--sk',String((items[0].offsetWidth||80)/80));
-  let open=flowOpen.has(key),cur=-1,raf=0,busy=false;const D=820,EZ='cubic-bezier(.2,.85,.25,1.04)',CW=items[0].offsetWidth||80,SP=`translateX(0px) translateZ(${-CW/2}px) rotateY(90deg)`;
+  let open=true,cur=-1,raf=0,busy=false;const D=820,EZ='cubic-bezier(.2,.85,.25,1.04)',CW=items[0].offsetWidth||80,SP=`translateX(0px) translateZ(${-CW/2}px) rotateY(90deg)`;
   items.forEach(async it=>{const b=books.find(x=>x.id===it.dataset.id);if(b&&b.coverLocal){const u=await coverSrc(b);const m=it.querySelector('.msp');if(u&&m){m.classList.add('img');m.style.setProperty('--img',`url('${u}')`)}}});
   const cx=it=>{const r=it.getBoundingClientRect();return r.left+r.width/2};
   const mid=()=>{const r=cf.getBoundingClientRect();return r.left+r.width/2};
@@ -570,7 +570,7 @@ function miniFlows(){document.querySelectorAll('.mcf').forEach(cf=>{const items=
   const pick=x=>{let best=-1,bd=1e9;items.forEach((it,i)=>{const r=(open?it:it.querySelector('.msp')).getBoundingClientRect();const d=Math.abs(x-(r.left+r.width/2));if(d<bd){bd=d;best=i}});return bd<40?best:-1};
   st.onclick=e=>{if(busy)return;const onBook=e.target.closest('.cfi');
     if(!open){const i=pick(e.clientX);if(i>=0&&onBook)go(true,i);return}
-    if(!onBook){if(cur>=0)go(false,cur);return}
+    if(!onBook)return;
     const i=items.indexOf(onBook);if(i===cur){cfPos[key]=i;const cv=onBook.querySelector('.cv'),rc=cv.getBoundingClientRect();fly={id:onBook.dataset.id,key,from:rc,clone:flyClone(cv,rc)};location.hash='#/kitap/'+onBook.dataset.id}else cf.scrollTo({left:center(onBook),behavior:'smooth'})};
   setMode(open);items.forEach(it=>it.style.transition='none');
   if(open){const s0=Math.min(cfPos[key]??Math.min(2,items.length-1),items.length-1);cf.scrollLeft=center(items[s0])}
