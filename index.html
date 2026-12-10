@@ -550,7 +550,7 @@ function miniFlows(){document.querySelectorAll('.mcf').forEach(cf=>{const items=
   const flowTf=(it,m)=>{const o=(it.offsetLeft+it.offsetWidth/2-cf.scrollLeft-cf.clientWidth/2)/(CW*.75),a=Math.max(-1,Math.min(1,o)),ao=Math.min(Math.abs(o),3);return [`translateX(0px) translateZ(${-ao*CW*.75}px) rotateY(${-a*55}deg)`,String(200-Math.round(ao*20))]};
   const setMode=o=>{cf.classList.toggle('spine',!o);st.classList.toggle('spine',!o)};
   const caption=()=>{const m=mid();let best=0,bd=1e9;items.forEach((it,i)=>{const d=Math.abs(cx(it)-m);if(d<bd){bd=d;best=i}});
-    if(best!==cur){cur=best;const b=books.find(x=>x.id===items[best].dataset.id);if(cap&&b)cap.textContent=b.title+(b.author?' · '+b.author:'')}};
+    if(best!==cur){cur=best;if(!busy)cfPos[key]=best;const b=books.find(x=>x.id===items[best].dataset.id);if(cap&&b)cap.textContent=b.title+(b.author?' · '+b.author:'')}};
   const paint=()=>{raf=0;if(busy)return;if(!open){items.forEach(it=>{it.style.transform=SP;it.style.zIndex='100'});return}
     items.forEach(it=>{const [t,z]=flowTf(it);it.style.transform=t;it.style.zIndex=z});caption()};
   const go=(toOpen,i)=>{if(busy)return;busy=true;cf.classList.add('anim');
@@ -606,7 +606,7 @@ function libBind(){
 }
 
 /* ================= RAF: plak dizisi ================= */
-const cfPos={};
+const cfPos=(()=>{let o={};try{o=JSON.parse(sessionStorage.getItem('kt-cfpos')||'{}')}catch(_){}return new Proxy(o,{set(t,k,v){t[k]=v;try{sessionStorage.setItem('kt-cfpos',JSON.stringify(t))}catch(_){}return true}})})();
 function shelfView(cid,sid){
   const un=cid==='yersiz',c=un?null:caseOf(cid);if(!un&&!c)return `<div class="view wrap"><div class="empty">Raf bulunamadı. <a href="#/">Kitaplığa dön</a></div></div>${nav('')}`;
   const s=un?null:c.shelves.find(x=>x.id===sid)||c.shelves[0];if(!un&&!s)return `<div class="view wrap"><div class="empty">Bu kitaplıkta raf yok. <a href="#/">Kitaplığa dön</a></div></div>${nav('')}`;
