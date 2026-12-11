@@ -169,7 +169,7 @@ a{color:var(--wine)}
 /* ana sayfa: küçük plak dizisi */
 .mstage{position:relative;margin:6px -6px 0;border-radius:14px;background:color-mix(in srgb,var(--wood) 82%,#000 6%);overflow:hidden;padding:4px 0 6px}
 .mstage::after{content:"";position:absolute;left:0;right:0;bottom:41px;height:7px;background:var(--wood);filter:brightness(.88);box-shadow:0 3px 6px rgba(0,0,0,.25)}
-.mcf{--cw:120px;--sk:1.5;display:flex;overflow-x:auto;scroll-snap-type:x mandatory;perspective:calc(var(--cw)*7.5);padding:12px calc(50% - var(--cw)/2) 43px;scrollbar-width:none;-webkit-overflow-scrolling:touch}
+.mcf{--cw:120px;--sk:1.5;display:flex;overflow-x:auto;scroll-snap-type:none;overscroll-behavior-x:contain;perspective:calc(var(--cw)*7.5);padding:12px calc(50% - var(--cw)/2) 43px;scrollbar-width:none;-webkit-overflow-scrolling:touch}
 .mcf::-webkit-scrollbar{display:none}
 .mcf .cfi{width:var(--cw);margin:0 calc(var(--cw)*-.2);transition:none;will-change:transform}
 .mcf.spine .cfi{margin:0 calc((var(--w)*var(--sk) - var(--cw))/2)}.mcf.spine .cfi .cv{pointer-events:none}
@@ -240,7 +240,7 @@ a{color:var(--wine)}
  body.r-lib .view>*:not(#cases){display:none!important}body.r-lib .nav,body.r-lib .fab,body.r-lib #selBar{display:none!important}
  body.r-lib .view{padding:0!important;max-width:none!important}
  body.r-lib .landx{display:flex}
- html:has(body.r-lib){scroll-snap-type:y mandatory}
+ html:has(body.r-lib){scroll-snap-type:y proximity}
  body.r-lib #cases .bcase{margin:0!important;border-radius:0!important;padding:0 calc(env(safe-area-inset-right) + 10px) 0 calc(env(safe-area-inset-left) + 10px)!important;min-height:100vh}
  body.r-lib #cases .bc-top{display:none}body.r-lib #cases .bcase>a.plab:last-child{display:none}
  body.r-lib #cases .plab{position:relative;z-index:2;margin:0;padding:8px 6px 0;font-size:13px;opacity:.8}
@@ -547,6 +547,9 @@ function miniFlows(){document.querySelectorAll('.mcf').forEach(cf=>{const items=
   const cx=it=>{const r=it.getBoundingClientRect();return r.left+r.width/2};
   const mid=()=>{const r=cf.getBoundingClientRect();return r.left+r.width/2};
   const center=it=>it.offsetLeft-(cf.clientWidth-it.offsetWidth)/2;
+  let touching=false,snapping=false,snapT=0;
+  const snap=()=>{if(touching||busy)return;let best=items[0],bd=1e9;for(const it of items){const d=Math.abs(center(it)-cf.scrollLeft);if(d<bd){bd=d;best=it}}
+    if(bd<1.5){snapping=false;return}snapping=true;cf.scrollTo({left:center(best),behavior:'smooth'});clearTimeout(snapT);snapT=setTimeout(()=>{snapping=false},450)};
   const flowTf=(it,m)=>{const o=(it.offsetLeft+it.offsetWidth/2-cf.scrollLeft-cf.clientWidth/2)/(CW*.75),a=Math.max(-1,Math.min(1,o)),ao=Math.min(Math.abs(o),3);return [`translateX(0px) translateZ(${-ao*CW*.75}px) rotateY(${-a*55}deg)`,String(200-Math.round(ao*20))]};
   const setMode=o=>{cf.classList.toggle('spine',!o);st.classList.toggle('spine',!o)};
   const caption=()=>{const m=mid();let best=0,bd=1e9;items.forEach((it,i)=>{const d=Math.abs(cx(it)-m);if(d<bd){bd=d;best=i}});
@@ -564,9 +567,12 @@ function miniFlows(){document.querySelectorAll('.mcf').forEach(cf=>{const items=
     items.forEach((it,k)=>{const dl=Math.min(Math.abs(k-i)*22,260);it.style.transition=`transform ${D}ms ${EZ} ${dl}ms`;it.style.transform=E[k][0]});
     cur=-1;
     setTimeout(()=>{items.forEach(it=>it.style.transition='none');cf.scrollLeft=center(items[i]);cf.classList.remove('anim');busy=false;paint()},D+290)};
-  cf.addEventListener('scroll',()=>{if(!raf&&!busy)raf=requestAnimationFrame(paint)},{passive:true});
+  let lastS=0;cf.addEventListener('scroll',()=>{if(!snapping)lastS=performance.now();if(!raf&&!busy)raf=requestAnimationFrame(paint);clearTimeout(snapT);if(!touching&&!snapping)snapT=setTimeout(snap,140)},{passive:true});
+  cf.addEventListener('touchstart',()=>{touching=true;snapping=false;clearTimeout(snapT)},{passive:true});
+  const endT=()=>{touching=false;clearTimeout(snapT);snapT=setTimeout(snap,140)};
+  cf.addEventListener('touchend',endT,{passive:true});cf.addEventListener('touchcancel',endT,{passive:true});
   const pick=x=>{let best=-1,bd=1e9;items.forEach((it,i)=>{const r=(open?it:it.querySelector('.msp')).getBoundingClientRect();const d=Math.abs(x-(r.left+r.width/2));if(d<bd){bd=d;best=i}});return bd<40?best:-1};
-  st.onclick=e=>{if(busy)return;const onBook=e.target.closest('.cfi');
+  st.onclick=e=>{if(busy||performance.now()-lastS<250)return;const onBook=e.target.closest('.cfi');
     if(!open){const i=pick(e.clientX);if(i>=0&&onBook)go(true,i);return}
     if(!onBook)return;
     const i=items.indexOf(onBook);if(i===cur){cfPos[key]=i;const cv=onBook.querySelector('.cv'),rc=cv.getBoundingClientRect();fly={id:onBook.dataset.id,key,from:rc,clone:flyClone(cv,rc)};location.hash='#/kitap/'+onBook.dataset.id}else cf.scrollTo({left:center(onBook),behavior:'smooth'})};
