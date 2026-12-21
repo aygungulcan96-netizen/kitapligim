@@ -9,7 +9,7 @@
 <link rel="icon" href="icons/icon-192.png">
 <link rel="apple-touch-icon" href="icons/icon-192.png">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&family=Source+Sans+3:wght@400;600;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&family=EB+Garamond:wght@500;600&family=Source+Sans+3:wght@400;600;700&display=swap" rel="stylesheet">
 <style>
 :root{--bg:#FBF8F4;--card:#FFFFFF;--soft:#F2ECE6;--line:#E3DAD3;--ink:#221A18;--ink2:#4E4542;--mute:#6E625E;--wine:#8A2B37;--wine2:#6B1F2A;--ochre:#8A5F0E;--red:#B3261E;--redbg:#FBE9E7;--note:#FFF7E3;--noteline:#EEDDB0;--teal:#1F6670;
   --serif:"DM Serif Display",Georgia,serif;--sans:"Source Sans 3",system-ui,sans-serif;--safe-b:env(safe-area-inset-bottom,0px);--safe-t:env(safe-area-inset-top,0px)}
@@ -179,12 +179,13 @@ a{color:var(--wine)}
 .mcf .cfi .cv{backface-visibility:hidden;-webkit-backface-visibility:hidden}
 .msp{position:absolute;left:0;top:0;bottom:0;width:var(--w);width:calc(var(--w)*var(--sk));transform-origin:left center;transform:rotateY(90deg);display:flex;align-items:center;justify-content:center;overflow:hidden;border-radius:2px;
   background:linear-gradient(90deg,color-mix(in srgb,var(--c) 62%,#000) 0%,var(--c) 16%,color-mix(in srgb,var(--c) 70%,#fff) 40%,var(--c) 62%,color-mix(in srgb,var(--c) 72%,#000) 92%,color-mix(in srgb,var(--c) 55%,#000) 100%)}
-.msp::before,.msp::after{content:"";position:absolute;left:12%;right:12%;height:calc(1.5px*var(--sk));background:currentColor;opacity:.45;border-radius:1px}.msp::before{top:calc(9px*var(--sk))}.msp::after{bottom:calc(9px*var(--sk))}
+.msp::before,.msp::after{content:"";position:absolute;left:12%;right:12%;height:calc(1.5px*var(--sk));background:currentColor;opacity:.45;border-radius:1px}.msp::before{top:calc(8px*var(--sk))}.msp::after{bottom:calc(8px*var(--sk))}
 .msp{background-image:repeating-linear-gradient(0deg,rgba(255,255,255,.035) 0 1px,transparent 1px 3px),linear-gradient(90deg,color-mix(in srgb,var(--c) 60%,#000) 0%,color-mix(in srgb,var(--c) 92%,#000) 10%,color-mix(in srgb,var(--c) 78%,#fff) 34%,var(--c) 55%,color-mix(in srgb,var(--c) 85%,#000) 85%,color-mix(in srgb,var(--c) 55%,#000) 100%)!important;box-shadow:inset 0 0 0 .5px rgba(0,0,0,.25)}
-.msp .st{writing-mode:vertical-rl;transform:scaleX(-1) rotate(180deg);display:flex;flex-direction:column;gap:calc(1.5px*var(--sk));align-items:center;max-height:calc(100% - 30px*var(--sk));max-width:100%}
+.msp .st{writing-mode:vertical-rl;transform:scaleX(-1) rotate(180deg);display:flex;flex-direction:column;gap:calc(1px*var(--sk));align-items:center;max-height:calc(100% - 30px*var(--sk));max-width:100%}
 .msp .st b,.msp .st i{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-height:100%;font-family:var(--sans)}
-.msp .st b{font-weight:700;font-size:calc(9.5px*var(--sk));line-height:1.05;letter-spacing:.01em}
-.msp .st i{font-style:normal;font-weight:500;font-size:calc(7px*var(--sk));line-height:1.05;opacity:.82;letter-spacing:.03em;text-transform:uppercase}
+.msp .st b{font-family:'EB Garamond',Georgia,serif}
+.msp .st b{font-family:'EB Garamond',Georgia,serif;font-weight:600;font-size:calc(7.6px*var(--sk));line-height:1;letter-spacing:.015em}
+.msp .st i{font-style:normal;font-weight:600;font-size:calc(4.9px*var(--sk));line-height:1;opacity:.8;letter-spacing:.1em;text-transform:uppercase}
 .mcf.spine,.mcf.anim{scroll-snap-type:none!important;scroll-behavior:auto}.mstage{touch-action:pan-x pan-y}.mtog{position:absolute;right:8px;bottom:4px;z-index:5;width:36px;height:36px;border-radius:18px;border:0;background:rgba(0,0,0,.28);color:#fff;font-size:17px;display:flex;align-items:center;justify-content:center}.mstage .mcap{transition:opacity .3s}.mstage.spine .mcap{opacity:0}
 .mstage .mhint{position:absolute;left:0;right:0;bottom:8px;text-align:center;font-size:12px;font-weight:600;opacity:.65;transition:opacity .3s;pointer-events:none}.mstage:not(.spine) .mhint{opacity:0}
 .mcf .cfi .cv{box-shadow:0 10px 16px -8px rgba(0,0,0,.6);-webkit-box-reflect:below 3px linear-gradient(transparent 74%,rgba(255,255,255,.2))}
@@ -513,7 +514,7 @@ function caseHTML(c){const total=books.filter(b=>b.caseId===c.id&&placed(b)).len
   const full=c.shelves.filter(s=>onShelf(c.id,s.id).length),emp=c.shelves.filter(s=>!onShelf(c.id,s.id).length);
   return `<section class="bcase ${isLight(c.wood)?'light':''}" style="--wood:${c.wood}" aria-label="${esc(c.name)}">
    <div class="bc-top"><div><b>${esc(c.name)}</b> <span>· ${total} kitap</span></div><span style="display:flex;gap:8px"><button class="bc-ed" data-full aria-label="Yatay tam ekran" title="Yatay tam ekran" style="min-width:44px;padding:0 10px">${ic('expand',18)}</button><button class="bc-ed" data-editcase="${c.id}">Düzenle</button></span></div>
-   ${full.map(s=>{const l=onShelf(c.id,s.id),k=c.id+'/'+s.id;return `<a class="plab" href="#/raf/${k}"><span>${esc(s.name)}</span><span>${l.length} kitap ›</span></a><div class="mstage"><div class="mcf" data-key="${k}"><i class="bkend"></i>${l.map(b=>{const col=colOf(b.id),w=21+(b.id.length*7+b.title.length*3)%5,h=hashN(b.id)%15;return `<button class="cfi" data-id="${b.id}" data-w="${w}" style="--w:${w}px;--c:${col};--ht:${h}px" aria-label="${esc(b.title)}">${coverHTML(b)}<span class="msp" style="color:${textOn(col)}" aria-hidden="true"><span class="st"><b>${esc(b.title)}</b>${b.author?`<i>${esc(b.author)}</i>`:''}</span></span></button>`}).join('')}<i class="bkend"></i></div><div class="mcap"></div><div class="mhint">açmak için iki parmağınızı açın</div><button class="mtog" aria-label="Raf görünümünü değiştir" title="Sırtlar / 3D">⇆</button></div>`}).join('')}
+   ${full.map(s=>{const l=onShelf(c.id,s.id),k=c.id+'/'+s.id;return `<a class="plab" href="#/raf/${k}"><span>${esc(s.name)}</span><span>${l.length} kitap ›</span></a><div class="mstage"><div class="mcf" data-key="${k}"><i class="bkend"></i>${l.map(b=>{const col=colOf(b.id),w=14+(b.id.length*7+b.title.length*3)%4,h=hashN(b.id)%15;return `<button class="cfi" data-id="${b.id}" data-w="${w}" style="--w:${w}px;--c:${col};--ht:${h}px" aria-label="${esc(b.title)}">${coverHTML(b)}<span class="msp" style="color:${textOn(col)}" aria-hidden="true"><span class="st"><b>${esc(b.title)}</b>${b.author?`<i>${esc(b.author)}</i>`:''}</span></span></button>`}).join('')}<i class="bkend"></i></div><div class="mcap"></div><div class="mhint">açmak için iki parmağınızı açın</div><button class="mtog" aria-label="Raf görünümünü değiştir" title="Sırtlar / 3D">⇆</button></div>`}).join('')}
    ${full.length?'':'<p style="margin:10px 4px 4px;font-size:14px;opacity:.8">Bu kitaplıkta henüz kitap yok.</p>'}
    ${emp.length?`<a class="plab" href="#/raf/${c.id}/${emp[0].id}" style="opacity:.75;font-weight:600;padding-bottom:6px"><span>+ ${emp.length} boş raf</span><span>kitap ekle ›</span></a>`:''}
   </section>`}
