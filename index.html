@@ -542,15 +542,21 @@ function libList(){
   libShown=r;g.classList.toggle('selecting',!!gsel);
   g.innerHTML=r.length?r.map(b=>`<a class="bk ${gsel&&gsel.has(b.id)?'on':''}" href="#/kitap/${b.id}" data-id="${b.id}">${coverHTML(b)}${gsel?'<span class="mpk" aria-hidden="true"></span>':''}<span class="t">${esc(b.title)}</span><span class="a">${esc(b.author)}</span></a>`).join(''):'<div class="empty" style="grid-column:1/-1">Bu aramaya uyan kitap yok.</div>';
   hydrateCovers(g);selPaint()}
-const spc=(()=>{try{return JSON.parse(localStorage.getItem('kt-spc')||'{}')}catch(_){return{}}})();
-async function spineColor(b){const key=b.id+'|'+(b.coverLocal?'L':b.coverUrl||'');if(spc[key]!==undefined)return spc[key];
+const spc=(()=>{try{return JSON.parse(localStorage.getItem('kt-spc2')||'{}')}catch(_){return{}}})();
+function domColor(im){const W=24,H=36,cv=document.createElement('canvas');cv.width=W;cv.height=H;const x=cv.getContext('2d',{willReadFrequently:true});x.drawImage(im,0,0,W,H);
+  const d=x.getImageData(0,0,W,H).data,bins=new Map();
+  for(let i=0;i<d.length;i+=4){const R=d[i],G=d[i+1],B=d[i+2],mx=Math.max(R,G,B),mn=Math.min(R,G,B),sat=mx?(mx-mn)/mx:0;
+    const k=(R>>5)<<6|(G>>5)<<3|(B>>5),w=1+sat*1.5-(mx>240&&sat<.12?.6:0)-(mx<25?.5:0);
+    const o=bins.get(k)||{w:0,r:0,g:0,b:0,n:0};o.w+=w;o.r+=R;o.g+=G;o.b+=B;o.n++;bins.set(k,o)}
+  let best=null;for(const o of bins.values())if(!best||o.w>best.w)best=o;
+  let r=best.r/best.n,g=best.g/best.n,b=best.b/best.n;const L=(r+g+b)/3;if(L>225){const f=225/L;r*=f;g*=f;b*=f}
+  return '#'+[r,g,b].map(v=>Math.round(v).toString(16).padStart(2,'0')).join('')}
+const loadImg=(u,cors)=>new Promise(ok=>{const im=new Image();if(cors)im.crossOrigin='anonymous';const t=setTimeout(()=>ok(null),9000);im.onload=()=>{clearTimeout(t);ok(im)};im.onerror=()=>{clearTimeout(t);ok(null)};im.src=u});
+async function spineColor(b){const key=b.id+'|'+(b.coverLocal?'L':b.coverUrl||'');if(spc[key])return spc[key];
   const u=b.coverLocal?await coverSrc(b):b.coverUrl;if(!u)return null;
-  const c=await new Promise(ok=>{const im=new Image();im.crossOrigin='anonymous';const t=setTimeout(()=>ok(undefined),8000);
-    im.onload=()=>{clearTimeout(t);try{const cv=document.createElement('canvas');cv.width=12;cv.height=18;const x=cv.getContext('2d',{willReadFrequently:true});x.drawImage(im,0,0,12,18);const d=x.getImageData(0,0,12,18).data;
-      let r=0,g=0,bl=0,w=0;for(let i=0;i<d.length;i+=4){const R=d[i],G=d[i+1],B=d[i+2],mx=Math.max(R,G,B),mn=Math.min(R,G,B),sat=mx?(mx-mn)/mx:0,ww=.15+sat*sat*2;r+=R*ww;g+=G*ww;bl+=B*ww;w+=ww}
-      r/=w;g/=w;bl/=w;const L=(r+g+bl)/3;if(L>215){const f=215/L;r*=f;g*=f;bl*=f}ok('#'+[r,g,bl].map(v=>Math.round(v).toString(16).padStart(2,'0')).join(''))}catch(_){ok(null)}};
-    im.onerror=()=>{clearTimeout(t);ok(undefined)};im.src=u});
-  if(c!==undefined){spc[key]=c;try{localStorage.setItem('kt-spc',JSON.stringify(spc))}catch(_){}}return c||null}
+  const tries=b.coverLocal?[u]:[u,'https://wsrv.nl/?url='+encodeURIComponent(u.replace(/^https?:\/\//,''))+'&w=48&h=72&fit=fill&output=png'];
+  for(const t of tries){const im=await loadImg(t,true);if(!im)continue;try{const c=domColor(im);spc[key]=c;try{localStorage.setItem('kt-spc2',JSON.stringify(spc))}catch(_){}return c}catch(_){}}
+  return null}
 const flowClosed=(()=>{let a=[];try{a=JSON.parse(sessionStorage.getItem('kt-closed')||'[]')}catch(_){}const st=new Set(a);st.save=()=>{try{sessionStorage.setItem('kt-closed',JSON.stringify([...st]))}catch(_){}};return st})();
 function miniFlows(){document.querySelectorAll('.mcf').forEach(cf=>{const items=[...cf.querySelectorAll('.cfi')];if(!items.length)return;const st=cf.parentElement,cap=st.querySelector('.mcap'),key=cf.dataset.key;
   cf.style.setProperty('--sk',String((items[0].offsetWidth||80)/80));
