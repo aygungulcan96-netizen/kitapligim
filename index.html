@@ -173,16 +173,18 @@ a{color:var(--wine)}
 .mcf::-webkit-scrollbar{display:none}
 .mcf .cfi{width:var(--cw);margin:0 calc(var(--cw)*-.2);transition:none;will-change:transform}
 .mcf.spine .cfi{margin:0 calc((var(--w)*var(--sk) - var(--cw))/2)}.mcf.spine .cfi .cv{pointer-events:none}
-.msp.img{background:var(--c);color:#fff}
-.msp.img::before{content:"";position:absolute;inset:-14px;height:auto;top:-14px;bottom:-14px;background:var(--img) center/cover;filter:blur(9px) saturate(1.35) brightness(.82)}
-.msp.img::after{content:"";position:absolute;inset:0;top:0;bottom:0;height:auto;background:linear-gradient(90deg,rgba(0,0,0,.35),rgba(255,255,255,.12) 40%,rgba(0,0,0,.3))}
-.msp>span{position:relative;z-index:1}
-.msp.img>span{text-shadow:0 1px 2px rgba(0,0,0,.9),0 0 6px rgba(0,0,0,.6)}
+.msp .st{position:relative;z-index:1}
+.msp.img{color:#fff}
+.msp.img .st{text-shadow:0 1px 2px rgba(0,0,0,.55)}
 .mcf .cfi .cv{backface-visibility:hidden;-webkit-backface-visibility:hidden}
 .msp{position:absolute;left:0;top:0;bottom:0;width:var(--w);width:calc(var(--w)*var(--sk));transform-origin:left center;transform:rotateY(90deg);display:flex;align-items:center;justify-content:center;overflow:hidden;border-radius:2px;
   background:linear-gradient(90deg,color-mix(in srgb,var(--c) 62%,#000) 0%,var(--c) 16%,color-mix(in srgb,var(--c) 70%,#fff) 40%,var(--c) 62%,color-mix(in srgb,var(--c) 72%,#000) 92%,color-mix(in srgb,var(--c) 55%,#000) 100%)}
-.msp::before,.msp::after{content:"";position:absolute;left:0;right:0;height:2px;background:rgba(255,236,190,.7)}.msp::before{top:8px}.msp::after{bottom:7px}
-.msp>span{writing-mode:vertical-rl;transform:scaleX(-1) rotate(180deg);font:600 calc(10.5px*var(--sk))/1 var(--sans);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-height:calc(100% - 22px)}
+.msp::before,.msp::after{content:"";position:absolute;left:12%;right:12%;height:calc(1.5px*var(--sk));background:currentColor;opacity:.45;border-radius:1px}.msp::before{top:calc(9px*var(--sk))}.msp::after{bottom:calc(9px*var(--sk))}
+.msp{background-image:repeating-linear-gradient(0deg,rgba(255,255,255,.035) 0 1px,transparent 1px 3px),linear-gradient(90deg,color-mix(in srgb,var(--c) 60%,#000) 0%,color-mix(in srgb,var(--c) 92%,#000) 10%,color-mix(in srgb,var(--c) 78%,#fff) 34%,var(--c) 55%,color-mix(in srgb,var(--c) 85%,#000) 85%,color-mix(in srgb,var(--c) 55%,#000) 100%)!important;box-shadow:inset 0 0 0 .5px rgba(0,0,0,.25)}
+.msp .st{writing-mode:vertical-rl;transform:scaleX(-1) rotate(180deg);display:flex;flex-direction:column;gap:calc(1.5px*var(--sk));align-items:center;max-height:calc(100% - 30px*var(--sk));max-width:100%}
+.msp .st b,.msp .st i{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-height:100%;font-family:var(--sans)}
+.msp .st b{font-weight:700;font-size:calc(9.5px*var(--sk));line-height:1.05;letter-spacing:.01em}
+.msp .st i{font-style:normal;font-weight:500;font-size:calc(7px*var(--sk));line-height:1.05;opacity:.82;letter-spacing:.03em;text-transform:uppercase}
 .mcf.spine,.mcf.anim{scroll-snap-type:none!important;scroll-behavior:auto}.mstage{touch-action:pan-x pan-y}.mtog{position:absolute;right:8px;bottom:4px;z-index:5;width:36px;height:36px;border-radius:18px;border:0;background:rgba(0,0,0,.28);color:#fff;font-size:17px;display:flex;align-items:center;justify-content:center}.mstage .mcap{transition:opacity .3s}.mstage.spine .mcap{opacity:0}
 .mstage .mhint{position:absolute;left:0;right:0;bottom:8px;text-align:center;font-size:12px;font-weight:600;opacity:.65;transition:opacity .3s;pointer-events:none}.mstage:not(.spine) .mhint{opacity:0}
 .mcf .cfi .cv{box-shadow:0 10px 16px -8px rgba(0,0,0,.6);-webkit-box-reflect:below 3px linear-gradient(transparent 74%,rgba(255,255,255,.2))}
@@ -511,7 +513,7 @@ function caseHTML(c){const total=books.filter(b=>b.caseId===c.id&&placed(b)).len
   const full=c.shelves.filter(s=>onShelf(c.id,s.id).length),emp=c.shelves.filter(s=>!onShelf(c.id,s.id).length);
   return `<section class="bcase ${isLight(c.wood)?'light':''}" style="--wood:${c.wood}" aria-label="${esc(c.name)}">
    <div class="bc-top"><div><b>${esc(c.name)}</b> <span>· ${total} kitap</span></div><span style="display:flex;gap:8px"><button class="bc-ed" data-full aria-label="Yatay tam ekran" title="Yatay tam ekran" style="min-width:44px;padding:0 10px">${ic('expand',18)}</button><button class="bc-ed" data-editcase="${c.id}">Düzenle</button></span></div>
-   ${full.map(s=>{const l=onShelf(c.id,s.id),k=c.id+'/'+s.id;return `<a class="plab" href="#/raf/${k}"><span>${esc(s.name)}</span><span>${l.length} kitap ›</span></a><div class="mstage"><div class="mcf" data-key="${k}"><i class="bkend"></i>${l.map(b=>{const col=colOf(b.id),w=15+(b.id.length*7+b.title.length*3)%6,h=hashN(b.id)%15;return `<button class="cfi" data-id="${b.id}" data-w="${w}" style="--w:${w}px;--c:${col};--ht:${h}px" aria-label="${esc(b.title)}">${coverHTML(b)}<span class="msp${b.coverUrl&&!b.coverLocal?' img':''}" style="color:${textOn(col)}${b.coverUrl&&!b.coverLocal?`;--img:url('${esc(b.coverUrl).replace(/'/g,'%27')}')`:''}" aria-hidden="true"><span>${esc(b.title)}</span></span></button>`}).join('')}<i class="bkend"></i></div><div class="mcap"></div><div class="mhint">açmak için iki parmağınızı açın</div><button class="mtog" aria-label="Raf görünümünü değiştir" title="Sırtlar / 3D">⇆</button></div>`}).join('')}
+   ${full.map(s=>{const l=onShelf(c.id,s.id),k=c.id+'/'+s.id;return `<a class="plab" href="#/raf/${k}"><span>${esc(s.name)}</span><span>${l.length} kitap ›</span></a><div class="mstage"><div class="mcf" data-key="${k}"><i class="bkend"></i>${l.map(b=>{const col=colOf(b.id),w=21+(b.id.length*7+b.title.length*3)%5,h=hashN(b.id)%15;return `<button class="cfi" data-id="${b.id}" data-w="${w}" style="--w:${w}px;--c:${col};--ht:${h}px" aria-label="${esc(b.title)}">${coverHTML(b)}<span class="msp" style="color:${textOn(col)}" aria-hidden="true"><span class="st"><b>${esc(b.title)}</b>${b.author?`<i>${esc(b.author)}</i>`:''}</span></span></button>`}).join('')}<i class="bkend"></i></div><div class="mcap"></div><div class="mhint">açmak için iki parmağınızı açın</div><button class="mtog" aria-label="Raf görünümünü değiştir" title="Sırtlar / 3D">⇆</button></div>`}).join('')}
    ${full.length?'':'<p style="margin:10px 4px 4px;font-size:14px;opacity:.8">Bu kitaplıkta henüz kitap yok.</p>'}
    ${emp.length?`<a class="plab" href="#/raf/${c.id}/${emp[0].id}" style="opacity:.75;font-weight:600;padding-bottom:6px"><span>+ ${emp.length} boş raf</span><span>kitap ekle ›</span></a>`:''}
   </section>`}
@@ -539,11 +541,20 @@ function libList(){
   libShown=r;g.classList.toggle('selecting',!!gsel);
   g.innerHTML=r.length?r.map(b=>`<a class="bk ${gsel&&gsel.has(b.id)?'on':''}" href="#/kitap/${b.id}" data-id="${b.id}">${coverHTML(b)}${gsel?'<span class="mpk" aria-hidden="true"></span>':''}<span class="t">${esc(b.title)}</span><span class="a">${esc(b.author)}</span></a>`).join(''):'<div class="empty" style="grid-column:1/-1">Bu aramaya uyan kitap yok.</div>';
   hydrateCovers(g);selPaint()}
+const spc=(()=>{try{return JSON.parse(localStorage.getItem('kt-spc')||'{}')}catch(_){return{}}})();
+async function spineColor(b){const key=b.id+'|'+(b.coverLocal?'L':b.coverUrl||'');if(spc[key]!==undefined)return spc[key];
+  const u=b.coverLocal?await coverSrc(b):b.coverUrl;if(!u)return null;
+  const c=await new Promise(ok=>{const im=new Image();im.crossOrigin='anonymous';const t=setTimeout(()=>ok(undefined),8000);
+    im.onload=()=>{clearTimeout(t);try{const cv=document.createElement('canvas');cv.width=12;cv.height=18;const x=cv.getContext('2d',{willReadFrequently:true});x.drawImage(im,0,0,12,18);const d=x.getImageData(0,0,12,18).data;
+      let r=0,g=0,bl=0,w=0;for(let i=0;i<d.length;i+=4){const R=d[i],G=d[i+1],B=d[i+2],mx=Math.max(R,G,B),mn=Math.min(R,G,B),sat=mx?(mx-mn)/mx:0,ww=.15+sat*sat*2;r+=R*ww;g+=G*ww;bl+=B*ww;w+=ww}
+      r/=w;g/=w;bl/=w;const L=(r+g+bl)/3;if(L>215){const f=215/L;r*=f;g*=f;bl*=f}ok('#'+[r,g,bl].map(v=>Math.round(v).toString(16).padStart(2,'0')).join(''))}catch(_){ok(null)}};
+    im.onerror=()=>{clearTimeout(t);ok(undefined)};im.src=u});
+  if(c!==undefined){spc[key]=c;try{localStorage.setItem('kt-spc',JSON.stringify(spc))}catch(_){}}return c||null}
 const flowClosed=(()=>{let a=[];try{a=JSON.parse(sessionStorage.getItem('kt-closed')||'[]')}catch(_){}const st=new Set(a);st.save=()=>{try{sessionStorage.setItem('kt-closed',JSON.stringify([...st]))}catch(_){}};return st})();
 function miniFlows(){document.querySelectorAll('.mcf').forEach(cf=>{const items=[...cf.querySelectorAll('.cfi')];if(!items.length)return;const st=cf.parentElement,cap=st.querySelector('.mcap'),key=cf.dataset.key;
   cf.style.setProperty('--sk',String((items[0].offsetWidth||80)/80));
   let open=!flowClosed.has(key),cur=-1,raf=0,busy=false;const D=820,EZ='cubic-bezier(.2,.85,.25,1.04)',CW=items[0].offsetWidth||80,SP=`translateX(0px) translateZ(${-CW/2}px) rotateY(90deg)`;
-  items.forEach(async it=>{const b=books.find(x=>x.id===it.dataset.id);if(b&&b.coverLocal){const u=await coverSrc(b);const m=it.querySelector('.msp');if(u&&m){m.classList.add('img');m.style.setProperty('--img',`url('${u}')`)}}});
+  items.forEach(async it=>{const b=books.find(x=>x.id===it.dataset.id);if(!b)return;const m=it.querySelector('.msp');const c=await spineColor(b);if(c&&m){it.style.setProperty('--c',c);m.style.color=textOn(c)}});
   const cx=it=>{const r=it.getBoundingClientRect();return r.left+r.width/2};
   const mid=()=>{const r=cf.getBoundingClientRect();return r.left+r.width/2};
   const center=it=>it.offsetLeft-(cf.clientWidth-it.offsetWidth)/2;
