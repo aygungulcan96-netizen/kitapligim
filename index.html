@@ -183,7 +183,7 @@ a{color:var(--wine)}
   background:linear-gradient(90deg,color-mix(in srgb,var(--c) 62%,#000) 0%,var(--c) 16%,color-mix(in srgb,var(--c) 70%,#fff) 40%,var(--c) 62%,color-mix(in srgb,var(--c) 72%,#000) 92%,color-mix(in srgb,var(--c) 55%,#000) 100%)}
 .msp::before,.msp::after{content:"";position:absolute;left:0;right:0;height:2px;background:rgba(255,236,190,.7)}.msp::before{top:8px}.msp::after{bottom:7px}
 .msp>span{writing-mode:vertical-rl;transform:scaleX(-1) rotate(180deg);font:600 calc(10.5px*var(--sk))/1 var(--sans);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-height:calc(100% - 22px)}
-.mcf.spine,.mcf.anim{scroll-snap-type:none!important;scroll-behavior:auto}.mstage{touch-action:pan-x pan-y}.mstage .mcap{transition:opacity .3s}.mstage.spine .mcap{opacity:0}
+.mcf.spine,.mcf.anim{scroll-snap-type:none!important;scroll-behavior:auto}.mstage{touch-action:pan-x pan-y}.mtog{position:absolute;right:8px;bottom:4px;z-index:5;width:36px;height:36px;border-radius:18px;border:0;background:rgba(0,0,0,.28);color:#fff;font-size:17px;display:flex;align-items:center;justify-content:center}.mstage .mcap{transition:opacity .3s}.mstage.spine .mcap{opacity:0}
 .mstage .mhint{position:absolute;left:0;right:0;bottom:8px;text-align:center;font-size:12px;font-weight:600;opacity:.65;transition:opacity .3s;pointer-events:none}.mstage:not(.spine) .mhint{opacity:0}
 .mcf .cfi .cv{box-shadow:0 10px 16px -8px rgba(0,0,0,.6);-webkit-box-reflect:below 3px linear-gradient(transparent 74%,rgba(255,255,255,.2))}
 .mcf .cv .ph b{font-size:calc(11px*var(--sk))}.mcf .cv .ph span{font-size:calc(9px*var(--sk))}.mcf .flag{display:none}
@@ -511,7 +511,7 @@ function caseHTML(c){const total=books.filter(b=>b.caseId===c.id&&placed(b)).len
   const full=c.shelves.filter(s=>onShelf(c.id,s.id).length),emp=c.shelves.filter(s=>!onShelf(c.id,s.id).length);
   return `<section class="bcase ${isLight(c.wood)?'light':''}" style="--wood:${c.wood}" aria-label="${esc(c.name)}">
    <div class="bc-top"><div><b>${esc(c.name)}</b> <span>· ${total} kitap</span></div><span style="display:flex;gap:8px"><button class="bc-ed" data-full aria-label="Yatay tam ekran" title="Yatay tam ekran" style="min-width:44px;padding:0 10px">${ic('expand',18)}</button><button class="bc-ed" data-editcase="${c.id}">Düzenle</button></span></div>
-   ${full.map(s=>{const l=onShelf(c.id,s.id),k=c.id+'/'+s.id;return `<a class="plab" href="#/raf/${k}"><span>${esc(s.name)}</span><span>${l.length} kitap ›</span></a><div class="mstage"><div class="mcf" data-key="${k}"><i class="bkend"></i>${l.map(b=>{const col=colOf(b.id),w=15+(b.id.length*7+b.title.length*3)%6,h=hashN(b.id)%15;return `<button class="cfi" data-id="${b.id}" data-w="${w}" style="--w:${w}px;--c:${col};--ht:${h}px" aria-label="${esc(b.title)}">${coverHTML(b)}<span class="msp${b.coverUrl&&!b.coverLocal?' img':''}" style="color:${textOn(col)}${b.coverUrl&&!b.coverLocal?`;--img:url('${esc(b.coverUrl).replace(/'/g,'%27')}')`:''}" aria-hidden="true"><span>${esc(b.title)}</span></span></button>`}).join('')}<i class="bkend"></i></div><div class="mcap"></div><div class="mhint">açmak için iki parmağınızı açın</div></div>`}).join('')}
+   ${full.map(s=>{const l=onShelf(c.id,s.id),k=c.id+'/'+s.id;return `<a class="plab" href="#/raf/${k}"><span>${esc(s.name)}</span><span>${l.length} kitap ›</span></a><div class="mstage"><div class="mcf" data-key="${k}"><i class="bkend"></i>${l.map(b=>{const col=colOf(b.id),w=15+(b.id.length*7+b.title.length*3)%6,h=hashN(b.id)%15;return `<button class="cfi" data-id="${b.id}" data-w="${w}" style="--w:${w}px;--c:${col};--ht:${h}px" aria-label="${esc(b.title)}">${coverHTML(b)}<span class="msp${b.coverUrl&&!b.coverLocal?' img':''}" style="color:${textOn(col)}${b.coverUrl&&!b.coverLocal?`;--img:url('${esc(b.coverUrl).replace(/'/g,'%27')}')`:''}" aria-hidden="true"><span>${esc(b.title)}</span></span></button>`}).join('')}<i class="bkend"></i></div><div class="mcap"></div><div class="mhint">açmak için iki parmağınızı açın</div><button class="mtog" aria-label="Raf görünümünü değiştir" title="Sırtlar / 3D">⇆</button></div>`}).join('')}
    ${full.length?'':'<p style="margin:10px 4px 4px;font-size:14px;opacity:.8">Bu kitaplıkta henüz kitap yok.</p>'}
    ${emp.length?`<a class="plab" href="#/raf/${c.id}/${emp[0].id}" style="opacity:.75;font-weight:600;padding-bottom:6px"><span>+ ${emp.length} boş raf</span><span>kitap ekle ›</span></a>`:''}
   </section>`}
@@ -574,10 +574,11 @@ function miniFlows(){document.querySelectorAll('.mcf').forEach(cf=>{const items=
   const pick=x=>{let best=-1,bd=1e9;items.forEach((it,i)=>{const r=(open?it:it.querySelector('.msp')).getBoundingClientRect();const d=Math.abs(x-(r.left+r.width/2));if(d<bd){bd=d;best=i}});return bd<40?best:-1};
   let pz=null;
   st.addEventListener('touchstart',e=>{if(e.touches.length===2){const[a,b]=e.touches;pz={d:Math.hypot(a.clientX-b.clientX,a.clientY-b.clientY),x:(a.clientX+b.clientX)/2,done:false};touching=true}},{passive:true});
-  st.addEventListener('touchmove',e=>{if(!pz||e.touches.length!==2)return;e.preventDefault();if(pz.done||busy)return;const[a,b]=e.touches,r=Math.hypot(a.clientX-b.clientX,a.clientY-b.clientY)/pz.d;
-    if(open&&r<.72){pz.done=true;lastS=performance.now();go(false,cur>=0?cur:0)}
-    else if(!open&&r>1.35){pz.done=true;lastS=performance.now();const i=pick(pz.x);let j=i;if(j<0){let bd=1e9;items.forEach((it,k)=>{const d=Math.abs(cx(it)-pz.x);if(d<bd){bd=d;j=k}})}go(true,j)}},{passive:false});
+  st.addEventListener('touchmove',e=>{if(!pz||e.touches.length!==2)return;if(e.cancelable)e.preventDefault();if(pz.done||busy)return;const[a,b]=e.touches,r=Math.hypot(a.clientX-b.clientX,a.clientY-b.clientY)/pz.d;
+    if(open&&r<.82){pz.done=true;lastS=performance.now();go(false,cur>=0?cur:0)}
+    else if(!open&&r>1.22){pz.done=true;lastS=performance.now();const i=pick(pz.x);let j=i;if(j<0){let bd=1e9;items.forEach((it,k)=>{const d=Math.abs(cx(it)-pz.x);if(d<bd){bd=d;j=k}})}go(true,j)}},{passive:false});
   st.addEventListener('touchend',e=>{if(e.touches.length<2){pz=null;if(!e.touches.length)touching=false}},{passive:true});
+  const tg=st.querySelector('.mtog');if(tg)tg.onclick=e=>{e.stopPropagation();if(busy)return;if(open)go(false,cur>=0?cur:0);else{let j=0,bd=1e9;const m=mid();items.forEach((it,k)=>{const d=Math.abs(cx(it)-m);if(d<bd){bd=d;j=k}});go(true,j)}};
   st.onclick=e=>{if(busy||performance.now()-lastS<250)return;const onBook=e.target.closest('.cfi');
     if(!open){const i=pick(e.clientX);if(i>=0&&onBook)go(true,i);return}
     if(!onBook)return;
