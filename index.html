@@ -171,6 +171,7 @@ a{color:var(--wine)}
 .mstage::after{content:"";position:absolute;left:0;right:0;bottom:41px;height:7px;background:var(--wood);filter:brightness(.88);box-shadow:0 3px 6px rgba(0,0,0,.25)}
 .mcf{--cw:120px;--sk:1.5;display:flex;overflow-x:auto;scroll-snap-type:none;overscroll-behavior-x:contain;perspective:calc(var(--cw)*7.5);padding:12px calc(50% - var(--cw)/2) 43px;scrollbar-width:none;-webkit-overflow-scrolling:touch}
 .mcf::-webkit-scrollbar{display:none}
+.mcf{align-items:flex-end}.mcf .cfi .cv{aspect-ratio:auto;height:calc(var(--cw)*1.5);transition:height .55s cubic-bezier(.22,.9,.25,1)}.mcf.spine .cfi .cv{height:calc(var(--cw)*1.5*var(--hf,1))}.mcf .cfi .cv img{object-fit:cover}
 .mcf .cfi{width:var(--cw);margin:0 calc(var(--cw)*-.2);transition:none;will-change:transform}
 .mcf.spine .cfi{margin:0 calc((var(--w)*var(--sk) - var(--cw))/2)}.mcf.spine .cfi .cv{pointer-events:none}
 .msp .st{position:relative;z-index:1}
@@ -205,6 +206,20 @@ a{color:var(--wine)}
 .stysw button i{width:16px;height:16px;border-radius:50%;display:block}
 .stysw button[aria-pressed=true]{background:var(--ink);color:#fff;border-color:var(--ink)}
 .stysw-l{font-size:12px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;opacity:.55;margin:16px 2px 0}
+.deco{display:none;flex:none;align-self:flex-end;position:relative;margin:0 calc(var(--cw)*.2) 0 calc(var(--cw)*.28);width:calc(var(--cw)*.42);height:calc(var(--cw)*.9);pointer-events:none}
+.mcf.spine .deco{display:block}
+.deco::before,.deco::after,.deco>i,.deco>i::before,.deco>i::after{content:"";position:absolute;display:block}
+.d-vase::before{bottom:0;left:8%;width:84%;height:52%;border-radius:46% 46% 40% 40%/58% 58% 42% 42%;background:radial-gradient(circle at 34% 28%,#FBF7F0,#DDD3C4 68%,#C9BDAA);box-shadow:4px 3px 8px rgba(60,40,20,.25)}
+.d-vase::after{bottom:46%;left:46%;width:3px;height:62%;border-radius:2px;background:#6F5E45;transform:rotate(12deg);transform-origin:bottom}
+.d-vase>i{bottom:70%;left:30%;width:2px;height:34%;background:#8B9A6B;transform:rotate(-24deg);transform-origin:bottom;border-radius:2px}
+.d-vase>i::before{left:9px;bottom:30%;width:2px;height:70%;background:#8B9A6B;transform:rotate(40deg);transform-origin:bottom}
+.d-plant::before{bottom:0;left:14%;width:72%;height:34%;background:linear-gradient(90deg,#B8674C,#D9805F 40%,#A95B42);clip-path:polygon(0 0,100% 0,88% 100%,12% 100%);border-radius:2px}
+.d-plant::after{bottom:34%;left:6%;width:88%;height:42%;background:radial-gradient(ellipse 30% 70% at 30% 70%,#6E8C5E 60%,transparent 62%),radial-gradient(ellipse 28% 75% at 55% 60%,#7FA06C 60%,transparent 62%),radial-gradient(ellipse 30% 65% at 76% 72%,#5E7D52 60%,transparent 62%),radial-gradient(ellipse 22% 80% at 45% 45%,#87A973 60%,transparent 62%)}
+.d-sphere::before{bottom:0;left:24%;width:52%;height:10%;border-radius:2px;background:linear-gradient(#3A332D,#22201D)}
+.d-sphere::after{bottom:9%;left:8%;width:84%;aspect-ratio:1;border-radius:50%;background:radial-gradient(circle at 32% 30%,#EDE4D6,#B9AA94 60%,#8C7D68);box-shadow:3px 4px 9px rgba(40,25,10,.3)}
+.d-candle::before{bottom:0;left:22%;width:56%;height:8%;border-radius:50%;background:linear-gradient(#C9A45C,#9C7A3A)}
+.d-candle::after{bottom:6%;left:34%;width:32%;height:58%;border-radius:3px 3px 2px 2px;background:linear-gradient(90deg,#E9E1D2,#FBF8F2 45%,#DED4C2)}
+.d-candle>i{bottom:66%;left:44%;width:12%;height:14%;border-radius:50% 50% 50% 50%/70% 70% 30% 30%;background:radial-gradient(circle at 50% 70%,#FFF4C8,#FFB547 60%,rgba(255,150,40,0) 72%);box-shadow:0 0 14px 6px rgba(255,190,90,.35)}
 .bkend{display:none;flex:none;align-self:flex-end;width:11px;height:58px;margin:0 5px;border-radius:2px 2px 0 0;background:linear-gradient(90deg,#9c7228,#f1d58e 45%,#a7792c);box-shadow:2px 0 6px rgba(0,0,0,.25)}
 #cases:not(.sty-klasik) .mcf.spine .bkend{display:block}
 .mcf.spine:not(.anim) .cfi .cv{visibility:hidden}
@@ -398,6 +413,8 @@ function sortShelf(list,key){const L=list.slice();if(!key)return L;
   if(key==='year'){const y=b=>parseInt(b.year)||9999;return L.sort((a,b)=>y(a)-y(b)||coll.compare(a.title||'',b.title||''))}
   if(key==='color'){const k=b=>{const[h,sa,l]=hexHsl(bookColor(b));return sa<.18?1000+(1-l)*100:h};return L.sort((a,b)=>k(a)-k(b))}
   return L}
+const DECOS=['vase','plant','sphere','candle'];
+const decoHTML=k=>{const n=hashN(k),d=DECOS[n%DECOS.length];return `<i class="deco d-${d}" aria-hidden="true"><i></i></i>`};
 const shelfOf=(cid,sid)=>{const c=places.find(x=>x.id===cid);return c&&c.shelves.find(x=>x.id===sid)};
 const onShelf=(cid,sid)=>{const l=books.filter(b=>b.caseId===cid&&b.shelfId===sid),sh=shelfOf(cid,sid);return sortShelf(l,sh&&sh.sort)};
 function newShelves(n){return Array.from({length:n},(_,i)=>({id:nid(),name:(i+1)+'. raf'}))}
@@ -533,7 +550,7 @@ function caseHTML(c){const total=books.filter(b=>b.caseId===c.id&&placed(b)).len
   const full=c.shelves.filter(s=>onShelf(c.id,s.id).length),emp=c.shelves.filter(s=>!onShelf(c.id,s.id).length);
   return `<section class="bcase ${isLight(c.wood)?'light':''}" style="--wood:${c.wood}" aria-label="${esc(c.name)}">
    <div class="bc-top"><div><b>${esc(c.name)}</b> <span>· ${total} kitap</span></div><span style="display:flex;gap:8px"><button class="bc-ed" data-full aria-label="Yatay tam ekran" title="Yatay tam ekran" style="min-width:44px;padding:0 10px">${ic('expand',18)}</button><button class="bc-ed" data-editcase="${c.id}">Düzenle</button></span></div>
-   ${full.map(s=>{const l=onShelf(c.id,s.id),k=c.id+'/'+s.id;return `<a class="plab" href="#/raf/${k}"><span>${esc(s.name)}</span><span>${l.length} kitap ›</span></a><div class="mstage"><div class="mcf" data-key="${k}"><i class="bkend"></i>${l.map(b=>{const col=colOf(b.id),w=14+(b.id.length*7+b.title.length*3)%4,h=hashN(b.id)%15;return `<button class="cfi" data-id="${b.id}" data-w="${w}" style="--w:${w}px;--c:${col};--ht:${h}px" aria-label="${esc(b.title)}">${coverHTML(b)}<span class="mback" aria-hidden="true"></span><span class="mtop" aria-hidden="true"></span><span class="msp" style="color:${textOn(col)}" aria-hidden="true"><span class="st"><b>${esc(b.title)}</b>${b.author?`<i>${esc(b.author)}</i>`:''}</span></span></button>`}).join('')}<i class="bkend"></i></div><div class="mcap"></div><div class="mhint">açmak için iki parmağınızı açın</div><button class="mtog" aria-label="Raf görünümünü değiştir" title="Sırtlar / 3D">⇆</button><button class="mtog msrt" aria-label="Rafı sırala" title="Sırala">⇅</button></div>`}).join('')}
+   ${full.map(s=>{const l=onShelf(c.id,s.id),k=c.id+'/'+s.id;return `<a class="plab" href="#/raf/${k}"><span>${esc(s.name)}</span><span>${l.length} kitap ›</span></a><div class="mstage"><div class="mcf" data-key="${k}"><i class="bkend"></i>${l.map(b=>{const col=colOf(b.id),w=14+(b.id.length*7+b.title.length*3)%4,hf=(.8+(hashN(b.id+'h')%21)/100).toFixed(2),h=hashN(b.id)%15;return `<button class="cfi" data-id="${b.id}" data-w="${w}" style="--w:${w}px;--hf:${hf};--c:${col};--ht:${h}px" aria-label="${esc(b.title)}">${coverHTML(b)}<span class="mback" aria-hidden="true"></span><span class="mtop" aria-hidden="true"></span><span class="msp" style="color:${textOn(col)}" aria-hidden="true"><span class="st"><b>${esc(b.title)}</b>${b.author?`<i>${esc(b.author)}</i>`:''}</span></span></button>`}).join('')}${decoHTML(k)}</div><div class="mcap"></div><div class="mhint">açmak için iki parmağınızı açın</div><button class="mtog" aria-label="Raf görünümünü değiştir" title="Sırtlar / 3D">⇆</button><button class="mtog msrt" aria-label="Rafı sırala" title="Sırala">⇅</button></div>`}).join('')}
    ${full.length?'':'<p style="margin:10px 4px 4px;font-size:14px;opacity:.8">Bu kitaplıkta henüz kitap yok.</p>'}
    ${emp.length?`<a class="plab" href="#/raf/${c.id}/${emp[0].id}" style="opacity:.75;font-weight:600;padding-bottom:6px"><span>+ ${emp.length} boş raf</span><span>kitap ekle ›</span></a>`:''}
   </section>`}
@@ -632,7 +649,7 @@ function miniFlows(){document.querySelectorAll('.mcf').forEach(cf=>{const items=
     const list=onShelf(cid,sid),ord=list.map(b=>items.find(it=>it.dataset.id===b.id)).filter(Boolean);if(ord.length!==items.length)return render();
     busy=true;cf.classList.add('anim');const keepId=items[cur>=0?cur:0].dataset.id;
     const S=new Map(items.map(it=>[it,[cx(it),...params(it)]]));
-    const endBk=cf.querySelectorAll('.bkend')[1];ord.forEach(it=>cf.insertBefore(it,endBk||null));items.splice(0,items.length,...ord);
+    const endBk=cf.querySelector('.deco');ord.forEach(it=>cf.insertBefore(it,endBk||null));items.splice(0,items.length,...ord);
     const ki=items.findIndex(it=>it.dataset.id===keepId);cf.scrollLeft=open?center(items[ki]):Math.max(0,center(items[ki]));
     const anims=[];items.forEach((it,k)=>{const [sx,sz,sr]=S.get(it),[ez,er]=params(it),dx=sx-cx(it);
       if(Math.abs(dx)<1){it.style.transform=tfs(0,0,ez,er);return}
