@@ -174,6 +174,13 @@ a{color:var(--wine)}
 .mcf .cfi{width:var(--cw);margin:0 calc(var(--cw)*-.2);transition:none;will-change:transform}
 .mcf.spine .cfi{margin:0 calc((var(--w)*var(--sk) - var(--cw))/2)}.mcf.spine .cfi .cv{pointer-events:none}
 .msp .st{position:relative;z-index:1}
+.mtop,.mback{position:absolute;left:0;pointer-events:none}
+.mtop{top:0;width:100%;height:calc(var(--w)*var(--sk));transform-origin:top center;transform:rotateX(-90deg);border-radius:0 2px 2px 0;
+ background:linear-gradient(90deg,color-mix(in srgb,var(--c) 80%,#000) 0,color-mix(in srgb,var(--c) 80%,#000) 4%,transparent 4%,transparent 96%,color-mix(in srgb,var(--c) 80%,#000) 96%),
+ linear-gradient(180deg,color-mix(in srgb,var(--c) 75%,#000) 0,color-mix(in srgb,var(--c) 75%,#000) 7%,transparent 7%,transparent 93%,color-mix(in srgb,var(--c) 75%,#000) 93%),
+ repeating-linear-gradient(180deg,#f3ead8 0 1px,#e2d6bd 1px 2px)}
+.mback{top:0;bottom:0;width:100%;transform:translateZ(calc(var(--w)*var(--sk)*-1));border-radius:2px 3px 3px 2px;background:linear-gradient(90deg,color-mix(in srgb,var(--c) 70%,#000),color-mix(in srgb,var(--c) 88%,#000))}
+.mtop,.mback{display:none}.cfi.pull .mtop,.cfi.pull .mback{display:block}
 .msp.img{color:#fff}
 .msp.img .st{text-shadow:0 1px 2px rgba(0,0,0,.55)}
 .mcf .cfi .cv{backface-visibility:hidden;-webkit-backface-visibility:hidden}
@@ -514,7 +521,7 @@ function caseHTML(c){const total=books.filter(b=>b.caseId===c.id&&placed(b)).len
   const full=c.shelves.filter(s=>onShelf(c.id,s.id).length),emp=c.shelves.filter(s=>!onShelf(c.id,s.id).length);
   return `<section class="bcase ${isLight(c.wood)?'light':''}" style="--wood:${c.wood}" aria-label="${esc(c.name)}">
    <div class="bc-top"><div><b>${esc(c.name)}</b> <span>· ${total} kitap</span></div><span style="display:flex;gap:8px"><button class="bc-ed" data-full aria-label="Yatay tam ekran" title="Yatay tam ekran" style="min-width:44px;padding:0 10px">${ic('expand',18)}</button><button class="bc-ed" data-editcase="${c.id}">Düzenle</button></span></div>
-   ${full.map(s=>{const l=onShelf(c.id,s.id),k=c.id+'/'+s.id;return `<a class="plab" href="#/raf/${k}"><span>${esc(s.name)}</span><span>${l.length} kitap ›</span></a><div class="mstage"><div class="mcf" data-key="${k}"><i class="bkend"></i>${l.map(b=>{const col=colOf(b.id),w=14+(b.id.length*7+b.title.length*3)%4,h=hashN(b.id)%15;return `<button class="cfi" data-id="${b.id}" data-w="${w}" style="--w:${w}px;--c:${col};--ht:${h}px" aria-label="${esc(b.title)}">${coverHTML(b)}<span class="msp" style="color:${textOn(col)}" aria-hidden="true"><span class="st"><b>${esc(b.title)}</b>${b.author?`<i>${esc(b.author)}</i>`:''}</span></span></button>`}).join('')}<i class="bkend"></i></div><div class="mcap"></div><div class="mhint">açmak için iki parmağınızı açın</div><button class="mtog" aria-label="Raf görünümünü değiştir" title="Sırtlar / 3D">⇆</button></div>`}).join('')}
+   ${full.map(s=>{const l=onShelf(c.id,s.id),k=c.id+'/'+s.id;return `<a class="plab" href="#/raf/${k}"><span>${esc(s.name)}</span><span>${l.length} kitap ›</span></a><div class="mstage"><div class="mcf" data-key="${k}"><i class="bkend"></i>${l.map(b=>{const col=colOf(b.id),w=14+(b.id.length*7+b.title.length*3)%4,h=hashN(b.id)%15;return `<button class="cfi" data-id="${b.id}" data-w="${w}" style="--w:${w}px;--c:${col};--ht:${h}px" aria-label="${esc(b.title)}">${coverHTML(b)}<span class="mback" aria-hidden="true"></span><span class="mtop" aria-hidden="true"></span><span class="msp" style="color:${textOn(col)}" aria-hidden="true"><span class="st"><b>${esc(b.title)}</b>${b.author?`<i>${esc(b.author)}</i>`:''}</span></span></button>`}).join('')}<i class="bkend"></i></div><div class="mcap"></div><div class="mhint">açmak için iki parmağınızı açın</div><button class="mtog" aria-label="Raf görünümünü değiştir" title="Sırtlar / 3D">⇆</button></div>`}).join('')}
    ${full.length?'':'<p style="margin:10px 4px 4px;font-size:14px;opacity:.8">Bu kitaplıkta henüz kitap yok.</p>'}
    ${emp.length?`<a class="plab" href="#/raf/${c.id}/${emp[0].id}" style="opacity:.75;font-weight:600;padding-bottom:6px"><span>+ ${emp.length} boş raf</span><span>kitap ekle ›</span></a>`:''}
   </section>`}
@@ -595,12 +602,12 @@ function miniFlows(){document.querySelectorAll('.mcf').forEach(cf=>{const items=
   st.addEventListener('touchstart',e=>{if(open||busy||e.touches.length!==1){pl=null;return}const t=e.touches[0],i=pick(t.clientX);pl=i<0?null:{i,x:t.clientX,y:t.clientY,mode:0}},{passive:true});
   st.addEventListener('touchmove',e=>{if(!pl||e.touches.length!==1)return;const t=e.touches[0],dx=t.clientX-pl.x,dy=t.clientY-pl.y;
     if(pl.mode===0){if(Math.abs(dx)<4&&Math.abs(dy)<4)return;if(dy>0&&dy>Math.abs(dx)*1.2){pl.mode=1;lastS=performance.now()}else{pl=null;return}}
-    if(e.cancelable)e.preventDefault();const it=items[pl.i],p=Math.max(0,Math.min(1,dy/110));pl.p=p;it.style.transition='none';it.style.zIndex='400';it.style.transform=pullTf(it,p*34,0)},{passive:false});
+    if(e.cancelable)e.preventDefault();const it=items[pl.i];it.classList.add('pull');const p=Math.max(0,Math.min(1,dy/110));pl.p=p;it.style.transition='none';it.style.zIndex='400';it.style.transform=pullTf(it,p*34,0)},{passive:false});
   const pullEnd=()=>{if(!pl||pl.mode!==1){pl=null;return}const it=items[pl.i],P=pl.p||0,id=it.dataset.id;pl=null;lastS=performance.now();
-    if(P<.45){it.style.transition='transform .28s cubic-bezier(.3,1.4,.5,1)';it.style.transform=SP;setTimeout(()=>{it.style.transition='none';it.style.zIndex='100'},300);return}
+    if(P<.45){it.style.transition='transform .28s cubic-bezier(.3,1.4,.5,1)';it.style.transform=SP;setTimeout(()=>{it.style.transition='none';it.style.zIndex='100';it.classList.remove('pull')},300);return}
     busy=true;it.style.transition='transform .26s cubic-bezier(.2,.8,.3,1)';it.style.transform=pullTf(it,58,CW*.08);
     setTimeout(()=>{const cv=it.querySelector('.cv'),rc=it.getBoundingClientRect();cfPos[key]=pl?cur:items.indexOf(it);
-      fly={id,key,from:rc,clone:flyClone(cv,rc)};it.style.transition='none';it.style.transform=SP;it.style.zIndex='100';busy=false;location.hash='#/kitap/'+id},270)};
+      fly={id,key,from:rc,clone:flyClone(cv,rc)};it.style.transition='none';it.style.transform=SP;it.style.zIndex='100';it.classList.remove('pull');busy=false;location.hash='#/kitap/'+id},270)};
   st.addEventListener('touchend',pullEnd,{passive:true});st.addEventListener('touchcancel',pullEnd,{passive:true});
   st.addEventListener('touchstart',e=>{if(e.touches.length===2){const[a,b]=e.touches;pz={d:Math.hypot(a.clientX-b.clientX,a.clientY-b.clientY),x:(a.clientX+b.clientX)/2,done:false};touching=true}},{passive:true});
   st.addEventListener('touchmove',e=>{if(!pz||e.touches.length!==2)return;if(e.cancelable)e.preventDefault();if(pz.done||busy)return;const[a,b]=e.touches,r=Math.hypot(a.clientX-b.clientX,a.clientY-b.clientY)/pz.d;
